@@ -1,0 +1,62 @@
+<!-- reports.html -->
+<div th:fragment="content">
+  <div class="card">
+    <div class="card-body">
+      <a th:href="@{/tickets/create}" class="btn btn-success mb-3">
+        <i class="fas fa-plus"></i> Create New Ticket
+      </a>
+      <!-- /.row -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Tickets</h3>
+
+              <div class="card-tools">
+                <div class="input-group input-group-sm" style="width: 150px;">
+                  <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                  <div class="input-group-append">
+                    <button type="submit" class="btn btn-default">
+                      <i class="fas fa-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+              <table id="example2" class="table table-bordered table-hover">
+                <thead>
+                <tr>
+                  <th>INSTITUTION</th>
+                  <th>TYPE</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ticket : ${tickets}">
+                  <td th:text="${ticket.institution.name}"> </td>
+                  <td th:text="${ticket.ticketType}"></td>
+                  <td th:text="${ticket.ticketStatus}"></td>
+                  <td>
+                    <a th:href="@{/tickets/view/{id}(id=${ticket.id})}" class="btn btn-info btn-sm">
+                      <i class="fas fa-eye"></i> View
+                    </a>
+                    <a th:href="@{/tickets/edit/{id}(id=${ticket.id})}" class="btn btn-primary btn-sm">
+                      <i class="fas fa-edit"></i> Edit
+                    </a>
+                  </td>
+                 </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+

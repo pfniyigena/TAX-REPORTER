@@ -1,0 +1,41 @@
+<!-- src/main/resources/templates/editProduct.html -->
+<div th:fragment="content">
+  <div class="card card-primary">
+    <div class="card-header">
+      <h3 class="card-title">Edit Institution</h3>
+      <div class="card-tools">
+        <a th:href="@{/institutions}" class="btn btn-tool">
+          <i class="fas fa-times"></i> Close
+        </a>
+      </div>
+    </div>
+    <form th:action="@{/institutions/{id}/edit(id=${institution.id})}" th:object="${institution}" method="post">
+      <div class="card-body">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text"
+                 class="form-control"
+                 id="name"
+                 th:field="*{name}"
+                 placeholder="Enter product name"
+                 required />
+          <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name Error</div>
+        </div>
+
+        <div class="form-group">
+          <label for="tinNumber">Tin Number</label>
+          <input  type="text" readonly
+                   class="form-control"
+                    id="tinNumber"
+                    th:field="*{tinNumber}"
+                    placeholder="Enter Tin Number description"
+                    required/>
+          <div class="text-danger" th:if="${#fields.hasErrors('tinNumber')}" th:errors="*{tinNumber}">Tin Number Error</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Update Institution</button>
+      </div>
+    </form>
+  </div>
+</div>

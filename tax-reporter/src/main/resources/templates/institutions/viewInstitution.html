@@ -1,0 +1,30 @@
+<div th:fragment="content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Institution Details</h3>
+            <div class="card-tools">
+                <a th:href="@{/templates/institutions}" class="btn btn-tool">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tbody>
+                <tr>
+                    <th>NAME</th>
+                    <td th:text="${institution.name}"> </td>
+                </tr>
+                <tr>
+                    <th>TIN NUMBER</th>
+                    <td th:text="${institution.tinNumber}"> </td>
+                </tr>
+                <tr>
+                    <th>TOTAL INVOICES</th>
+                    <td th:text="${institution.totalInvoices}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

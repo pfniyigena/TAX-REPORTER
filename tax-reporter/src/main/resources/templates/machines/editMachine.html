@@ -1,0 +1,41 @@
+<!-- src/main/resources/templates/editProduct.html -->
+<div th:fragment="content">
+  <div class="card card-primary">
+    <div class="card-header">
+      <h3 class="card-title">Edit Stamp Machine</h3>
+      <div class="card-tools">
+        <a th:href="@{/machines}" class="btn btn-tool">
+          <i class="fas fa-times"></i> Close
+        </a>
+      </div>
+    </div>
+    <form th:action="@{/machines/{id}/edit(id=${stampMachine.id})}" th:object="${stampMachine}" method="post">
+      <div class="card-body">
+        <div class="form-group">
+          <label for="sdcId">ID</label>
+          <input type="text" readonly
+                 class="form-control"
+                 id="sdcId"
+                 th:field="*{sdcId}"
+                 placeholder="Enter product name"
+                 required />
+          <div class="text-danger" th:if="${#fields.hasErrors('sdcId')}" th:errors="*{sdcId}">Name Error</div>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input  type="text"
+                   class="form-control"
+                    id="location"
+                    th:field="*{location}"
+                    placeholder="Enter Tin Number description"
+                    required/>
+          <div class="text-danger" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Tin Number Error</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Update Machine</button>
+      </div>
+    </form>
+  </div>
+</div>

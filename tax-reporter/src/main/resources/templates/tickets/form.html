@@ -1,0 +1,61 @@
+<!-- src/main/resources/templates/editProduct.html -->
+<div th:fragment="content">
+  <div class="card card-primary">
+    <div class="card-header">
+      <h3 class="card-title" th:text="${ticket.id} == null ? 'Create Ticket' : 'Edit Ticket'"></h3>
+
+      <div class="card-tools">
+        <a th:href="@{/tickets}" class="btn btn-tool">
+          <i class="fas fa-times"></i> Close
+        </a>
+      </div>
+    </div>
+    <form th:action="@{/tickets/save}" th:object="${ticket}" method="post" >
+      <input type="hidden" th:field="*{id}" />
+      <div class="card-body">
+        <div class="form-group">
+          <label for="ticketType">Type</label>
+          <select id="ticketType" name="ticketType" class="form-control" th:field="*{ticketType}">
+            <option value="" disabled selected>Select a type</option>
+            <option th:each="type : ${types}" th:value="${type}" th:text="${type}"></option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="institution">Institution</label>
+          <select id="institution" name="institution" class="form-control" th:field="*{institution}" >
+            <option value="" th:if="${institution == null}" disabled selected>Select a Institution</option>
+            <option th:each="institution : ${institutions}" th:value="${institution.id}" th:text="${institution.name}"
+                    th:selected="${ticket.institution != null and ticket.institution.id == institution.id}"></option>
+          </select>
+        </div>
+        <div class="form-group" th:if="${ticket.id != null}">
+          <label for="ticketStatus">Status</label>
+          <select id="ticketStatus" name="ticketStatus" class="form-control" th:field="*{ticketStatus}">
+            <option value="" disabled selected>Select a status</option>
+            <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}"></option>
+          </select>
+        </div>
+        <div class="form-group" th:if="${ticket.id != null}">
+          <label for="duration">Duration</label>
+          <input type="number" id="duration" name="duration" class="form-control" th:field="*{duration}" />
+          <div class="text-danger" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}">Name Error</div>
+        </div>
+        <div class="form-group" th:if="${ticket.id != null}">
+          <label for="note">Note</label>
+          <textarea id="note" name="comment" class="form-control" th:field="*{note}" rows="5"></textarea>
+
+          <div class="text-danger" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Name Error</div>
+        </div>
+        <div class="form-group">
+          <label for="comment">Comment</label>
+          <textarea id="comment" name="comment" class="form-control" th:field="*{comment}" rows="5"></textarea>
+
+          <div class="text-danger" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}">Name Error</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary"><span th:text="${ticket.id} == null ? 'Save Ticket' : 'Update Ticket'"></span></button>
+      </div>
+    </form>
+  </div>
+</div>

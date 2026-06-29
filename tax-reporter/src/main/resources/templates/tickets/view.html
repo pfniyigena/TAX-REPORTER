@@ -1,0 +1,50 @@
+<div th:fragment="content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Ticket Details</h3>
+            <div class="card-tools">
+                <a th:href="@{/tickets}" class="btn btn-tool">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tbody>
+                <tr>
+                    <th>NAME</th>
+                    <td th:text="${ticket.institution.name}"> </td>
+                </tr>
+                <tr>
+                    <th>TYPE</th>
+                    <td th:text="${ticket.ticketType}"> </td>
+                </tr>
+                <tr>
+                    <th>NOTE</th>
+                    <td th:text="${ticket.note}"> </td>
+                </tr>
+                <tr>
+                    <th>COMMENT</th>
+                    <td th:text="${ticket.comment}"> </td>
+                </tr>
+                <tr>
+                    <th>DURATION</th>
+                    <td th:text="${ticket.duration}"> </td>
+                </tr>
+                <tr>
+                    <th>START</th>
+                    <td th:text="${ticket.startDate}"> </td>
+                </tr>
+                <tr>
+                    <th>END</th>
+                    <td th:text="${ticket.endDate}"> </td>
+                </tr>
+                <tr>
+                    <th>STATUS</th>
+                    <td th:text="${ticket.ticketStatus}"> </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,53 @@
+<!-- reports.html -->
+<div th:fragment="content">
+  <div class="card">
+    <div class="card-body">
+      <!-- /.row -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Invoices</h3>
+              <div class="card-tools">
+                <form  method="POST" th:action="@{/invoices/export/excel}">
+                <div class="input-group input-group-sm" style="width: 650px;">
+                  <label>Stamp Id:</label>
+                  <select name="sdcId" class="form-control float-right">
+                    <option label="All" value="all"></option>
+                    <option   th:each="machine: ${machines}" th:value="${machine.sdcId}"
+                              th:text="${machine.sdcId}+'('+${machine.location}+')'"></option>
+
+                  </select>
+                  <label>Year:</label>
+                  <select name="year" class="form-control float-right">
+                    <option   th:each="year: ${years}" th:value="${year.name}"
+                              th:text="${year.name}"></option>
+
+                  </select>
+                  <label>Month:</label>
+                  <select  name="month"  class="form-control float-right">
+                    <option   th:each="month: ${months}" th:value="${month.name}"
+                              th:text="${month.name}"></option>
+                  </select>
+                  <label>Type:</label>
+                  <select  name="transactionType"  class="form-control float-right">
+                    <option label="Sales" value="NS"></option>
+                    <option label="Refunds" value="NR"></option>
+                  </select>
+                  <div class="input-group-append">
+                    <button type="submit" class="btn btn-default">
+                      <i class="fas fa-file-excel"></i>
+                    </button>
+                  </div>
+                </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+

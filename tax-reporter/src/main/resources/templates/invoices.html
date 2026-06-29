@@ -1,0 +1,66 @@
+<!-- invoices.html -->
+<div th:fragment="content">
+  <div class="card">
+    <div class="card-body">
+      <h3>Invoices</h3>
+      <table class="table table-bordered">
+        <thead>
+        <tr>
+          <th th:text="#{registered.tin}"></th>
+          <th th:text="#{sdc.id}"></th>
+          <th th:text="#{client.name}"></th>
+          <th th:text="#{client.tin}"></th>
+          <th th:text="#{receipt.number}"></th>
+          <th th:text="#{stamp.date}"></th>
+          <th th:text="#{stamp.number}"></th>
+          <th th:text="#{transaction.type}"></th>
+          <th th:text="#{total.tax.amount}"></th>
+          <th th:text="#{total.amount}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="invoice : ${invoicePage.content}">
+          <td th:text="${invoice.registeredTin}"></td>
+          <td th:text="${invoice.sdcId}"></td>
+          <td th:text="${invoice.clientName}"></td>
+          <td th:text="${invoice.clientTin}"></td>
+          <td th:text="${invoice.receiptNumber}"></td>
+          <td th:text="${@dateUtils.formatLocalDateTime(invoice.stampDate, 'yyyy-MM-dd HH:mm:ss')}"></td>
+          <td th:text="${invoice.stampNumber}"></td>
+          <td th:text="${invoice.transactionType}"></td>
+          <td th:text="${invoice.totalTaxAmount}"></td>
+          <td th:text="${invoice.totalAmount}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination Controls -->
+  <nav aria-label="Page navigation">
+    <div>
+      <p>Showing <span th:text="${start}"></span> to <span th:text="${end}"></span> of <span th:text="${totalRecords}"></span> entries</p>
+    </div>
+    <ul class="pagination justify-content-center">
+      <!-- Previous Page Link -->
+      <li class="page-item" th:classappend="${invoicePage.hasPrevious()} ? '' : 'disabled'">
+        <a class="page-link" th:href="@{/invoices(page=${currentPage - 1}, size=${invoicePage.size})}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+
+      <!-- Page Links with max 5 items -->
+      <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+          th:classappend="${i == currentPage} ? 'active'">
+        <a class="page-link" th:href="@{/invoices(page=${i}, size=${invoicePage.size})}" th:text="${i + 1}"></a>
+      </li>
+
+      <!-- Next Page Link -->
+      <li class="page-item" th:classappend="${invoicePage.hasNext()} ? '' : 'disabled'">
+        <a class="page-link" th:href="@{/invoices(page=${currentPage + 1}, size=${invoicePage.size})}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
