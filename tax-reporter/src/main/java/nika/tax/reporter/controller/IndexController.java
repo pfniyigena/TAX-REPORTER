@@ -1,10 +1,11 @@
 package nika.tax.reporter.controller;
-import nika.tax.reporter.service.InstitutionService;
-import nika.tax.reporter.service.StampMachineService;
-import nika.tax.reporter.service.TaxReporterInvoiceService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import nika.tax.reporter.postgres.service.InstitutionService;
+import nika.tax.reporter.postgres.service.StampMachineService;
+import nika.tax.reporter.postgres.service.TaxReporterInvoiceService;
 
 @Controller
 public class IndexController {

@@ -1,7 +1,8 @@
 package nika.tax.reporter;
 
 import lombok.extern.slf4j.Slf4j;
-import nika.tax.reporter.domain.DateUtils;
+import nika.tax.reporter.domain.utils.DateUtils;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -25,7 +26,7 @@ public class TaxReporterApplication implements ApplicationRunner {
 
 	}
 	@Bean
-	public DateUtils dateUtils() {
+	DateUtils dateUtils() {
 		return new DateUtils();
 	}
 

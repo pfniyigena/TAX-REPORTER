@@ -1,6 +1,7 @@
 package nika.tax.reporter.controller;
-import nika.tax.reporter.domain.ApplicationModule;
-import nika.tax.reporter.repository.ApplicationModuleRepository;
+import nika.tax.reporter.postgres.domain.ApplicationModule;
+import nika.tax.reporter.postgres.repository.ApplicationModuleRepository;
+
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import java.util.List;

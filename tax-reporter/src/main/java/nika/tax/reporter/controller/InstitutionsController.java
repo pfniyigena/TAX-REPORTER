@@ -1,9 +1,10 @@
 package nika.tax.reporter.controller;
 
 import jakarta.validation.Valid;
-import nika.tax.reporter.domain.Institution;
-import nika.tax.reporter.service.InstitutionService;
-import nika.tax.reporter.service.TaxReporterInvoiceService;
+import nika.tax.reporter.postgres.domain.Institution;
+import nika.tax.reporter.postgres.service.InstitutionService;
+import nika.tax.reporter.postgres.service.TaxReporterInvoiceService;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;

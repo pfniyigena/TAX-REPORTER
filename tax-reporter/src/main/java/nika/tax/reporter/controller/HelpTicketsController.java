@@ -1,17 +1,22 @@
 package nika.tax.reporter.controller;
 
-import nika.tax.reporter.domain.ETicketStatus;
-import nika.tax.reporter.domain.ETicketType;
-import nika.tax.reporter.domain.HelpTicket;
-import nika.tax.reporter.domain.Institution;
-import nika.tax.reporter.service.HelpTicketService;
-import nika.tax.reporter.service.InstitutionService;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.UUID;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import nika.tax.reporter.postgres.domain.HelpTicket;
+import nika.tax.reporter.postgres.domain.Institution;
+import nika.tax.reporter.postgres.domain.enums.ETicketStatus;
+import nika.tax.reporter.postgres.domain.enums.ETicketType;
+import nika.tax.reporter.postgres.service.HelpTicketService;
+import nika.tax.reporter.postgres.service.InstitutionService;
 
 @Controller
 @RequestMapping("/tickets")

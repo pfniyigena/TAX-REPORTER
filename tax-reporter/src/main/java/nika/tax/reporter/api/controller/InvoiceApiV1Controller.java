@@ -3,8 +3,9 @@ package nika.tax.reporter.api.controller;
 import lombok.extern.slf4j.Slf4j;
 import nika.tax.reporter.api.model.InvoiceDto;
 import nika.tax.reporter.api.model.InvoiceResponseDto;
-import nika.tax.reporter.domain.TaxReporterInvoice;
-import nika.tax.reporter.service.TaxReporterInvoiceService;
+import nika.tax.reporter.postgres.domain.TaxReporterInvoice;
+import nika.tax.reporter.postgres.service.TaxReporterInvoiceService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

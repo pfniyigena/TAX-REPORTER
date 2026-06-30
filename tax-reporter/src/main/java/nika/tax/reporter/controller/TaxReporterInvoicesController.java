@@ -1,9 +1,9 @@
 package nika.tax.reporter.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
-import nika.tax.reporter.domain.TaxReporterInvoice;
-import nika.tax.reporter.service.StampMachineService;
-import nika.tax.reporter.service.TaxReporterInvoiceService;
+import nika.tax.reporter.postgres.domain.TaxReporterInvoice;
+import nika.tax.reporter.postgres.service.StampMachineService;
+import nika.tax.reporter.postgres.service.TaxReporterInvoiceService;
 import nika.tax.reporter.util.MonthData;
 import nika.tax.reporter.util.YearData;
 import org.apache.poi.ss.usermodel.*;
@@ -94,49 +94,55 @@ public class TaxReporterInvoicesController {
         int maxRowsPerSheet = 1_048_576;
         int rowCount = 0;
         int sheetCount = 1;
-        SXSSFWorkbook workbook = new SXSSFWorkbook();
-        CellStyle dateCellStyle = workbook.createCellStyle();
-        CreationHelper createHelper = workbook.getCreationHelper();
-        dateCellStyle.setDataFormat(
-                createHelper.createDataFormat().getFormat("m/d/yy h:mm:ss"));
-        CellStyle style = workbook.createCellStyle();
-        Font font = workbook.createFont();
-        font.setBold(true);
-        style.setFont(font);
-        Sheet sheet = workbook.createSheet("Sheet" + (sheetCount));
-        Row headerRow = sheet.createRow(rowCount++);
-        headerRow.createCell(0).setCellValue("TIN");
-        headerRow.createCell(1).setCellValue("DATE");
-        headerRow.createCell(2).setCellValue("CLIENT NAME");
-        headerRow.createCell(3).setCellValue("CLIENT TIN");
-        headerRow.createCell(4).setCellValue("INVOICE NUMBER");
-        headerRow.createCell(5).setCellValue("NO TAX");
-        headerRow.createCell(6).setCellValue("TAX");
-        headerRow.createCell(7).setCellValue("TOTAL");
-        for(int j = 0; j<=7; j++)
-            headerRow.getCell(j).setCellStyle(style);
-        try (Stream<TaxReporterInvoice> dataStream = invoiceService.monthlyReport(sdcId,year, month,transactionType)) {
-            for (TaxReporterInvoice entity : (Iterable<TaxReporterInvoice>) dataStream::iterator) {
-                if (rowCount >= maxRowsPerSheet) {
-                    sheet = workbook.createSheet("Sheet" + (++sheetCount));
-                    rowCount = 0;
-                }
-                Row row = sheet.createRow(rowCount++);
-                row.createCell(0).setCellValue(entity.getRegisteredTin());
-                Cell cell=row.createCell(1);
-                cell.setCellValue(entity.getStampDate());
-                cell.setCellStyle(dateCellStyle);
-                row.createCell(2).setCellValue(entity.getClientName());
-                row.createCell(3).setCellValue(entity.getClientTin());
-                row.createCell(4).setCellValue(entity.getStampNumber());
-                row.createCell(5).setCellValue((entity.getTotalAmount().doubleValue() - entity.getTotalTaxAmount().doubleValue()));
-                row.createCell(6).setCellValue(entity.getTotalTaxAmount().doubleValue());
-                row.createCell(7).setCellValue(entity.getTotalAmount().doubleValue());
-            }
-        }
-        workbook.write(response.getOutputStream());
-        workbook.dispose();
-
+        try (SXSSFWorkbook workbook = new SXSSFWorkbook()) {
+			CellStyle dateCellStyle = workbook.createCellStyle();
+			CreationHelper createHelper = workbook.getCreationHelper();
+			dateCellStyle.setDataFormat(
+			        createHelper.createDataFormat().getFormat("m/d/yy h:mm:ss"));
+			CellStyle style = workbook.createCellStyle();
+			Font font = workbook.createFont();
+			font.setBold(true);
+			style.setFont(font);
+			Sheet sheet = workbook.createSheet("Sheet" + (sheetCount));
+			Row headerRow = sheet.createRow(rowCount++);
+			headerRow.createCell(0).setCellValue("TIN");
+			headerRow.createCell(1).setCellValue("DATE");
+			headerRow.createCell(2).setCellValue("CLIENT NAME");
+			headerRow.createCell(3).setCellValue("CLIENT TIN");
+			headerRow.createCell(4).setCellValue("INVOICE NUMBER");
+			headerRow.createCell(5).setCellValue("NO TAX");
+			headerRow.createCell(6).setCellValue("TAX");
+			headerRow.createCell(7).setCellValue("TOTAL");
+			headerRow.createCell(8).setCellValue("PLATE");
+			headerRow.createCell(9).setCellValue("PAID");
+			headerRow.createCell(10).setCellValue("MODE");
+			for(int j = 0; j<=10; j++)
+			    headerRow.getCell(j).setCellStyle(style);
+			try (Stream<TaxReporterInvoice> dataStream = invoiceService.monthlyReport(sdcId,year, month,transactionType)) {
+			    for (TaxReporterInvoice entity : (Iterable<TaxReporterInvoice>) dataStream::iterator) {
+			        if (rowCount >= maxRowsPerSheet) {
+			            sheet = workbook.createSheet("Sheet" + (++sheetCount));
+			            rowCount = 0;
+			        }
+			        Row row = sheet.createRow(rowCount++);
+			        row.createCell(0).setCellValue(entity.getRegisteredTin());
+			        Cell cell=row.createCell(1);
+			        cell.setCellValue(entity.getStampDate());
+			        cell.setCellStyle(dateCellStyle);
+			        row.createCell(2).setCellValue(entity.getClientName());
+			        row.createCell(3).setCellValue(entity.getClientTin());
+			        row.createCell(4).setCellValue(entity.getStampNumber());
+			        row.createCell(5).setCellValue((entity.getTotalAmount().doubleValue() - entity.getTotalTaxAmount().doubleValue()));
+			        row.createCell(6).setCellValue(entity.getTotalTaxAmount().doubleValue());
+			        row.createCell(7).setCellValue(entity.getTotalAmount().doubleValue());
+			        row.createCell(8).setCellValue(entity.getPlateNumber());
+					row.createCell(9).setCellValue(entity.getPaidAmount().doubleValue());
+					row.createCell(10).setCellValue(entity.getPaymentMode());
+			    }
+			}
+			workbook.write(response.getOutputStream());
+			workbook.dispose();
+		}
         return ResponseEntity.ok().build();
     }
 

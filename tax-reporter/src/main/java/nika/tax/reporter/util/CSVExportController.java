@@ -1,7 +1,8 @@
 package nika.tax.reporter.util;
 import jakarta.servlet.http.HttpServletResponse;
-import nika.tax.reporter.domain.TaxReporterInvoice;
-import nika.tax.reporter.repository.TaxReporterInvoiceRepository;
+import nika.tax.reporter.postgres.domain.TaxReporterInvoice;
+import nika.tax.reporter.postgres.repository.TaxReporterInvoiceRepository;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.springframework.http.HttpHeaders;
@@ -30,7 +31,8 @@ public class CSVExportController {
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"data.csv\"");
 
         try (PrintWriter writer = response.getWriter();
-             CSVPrinter csvPrinter = new CSVPrinter(writer, CSVFormat.DEFAULT.withHeader("Column1", "Column2"))) {
+             @SuppressWarnings("deprecation")
+			 CSVPrinter csvPrinter = new CSVPrinter(writer, CSVFormat.DEFAULT.withHeader("Column1", "Column2"))) {
 
             try (Stream<TaxReporterInvoice> dataStream = invoiceRepository.streamAll()) {
                 dataStream.forEach(entity -> {
