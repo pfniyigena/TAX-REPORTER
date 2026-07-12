@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import org.hibernate.annotations.UuidGenerator;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -16,10 +18,12 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 
-@EntityListeners(AuditingEntityListener.class)
-@MappedSuperclass
+
 @Data
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @AllArgsConstructor
+@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
 public abstract class AbstractEntity implements Serializable {
 
 	/**
@@ -48,11 +52,11 @@ public abstract class AbstractEntity implements Serializable {
 	protected LocalDateTime modifiedAt;
 
 	@CreatedBy
-	@Basic(optional = false)
+	@Basic(optional = true)
 	@Column(name = "created_by")
 	private String createdBy = "";
 	@LastModifiedBy
-	@Basic(optional = false)
+	@Basic(optional = true)
 	@Column(name = "updated_by")
 	private String updatedBy = "";
 	@JsonIgnore

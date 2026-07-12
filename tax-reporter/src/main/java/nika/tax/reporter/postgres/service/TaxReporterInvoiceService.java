@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 @Service
@@ -32,16 +33,40 @@ public class TaxReporterInvoiceService {
 	}
 
 	public TaxReporterInvoice createInvoice(InvoiceDto invoiceDto) {
+		try {
+			if (invoiceDto == null)
+				return null;
 
-		validStampMachine(invoiceDto.getRegisteredName(), invoiceDto.getRegisteredTin(), invoiceDto.getSdcId());
-		TaxReporterInvoice exist = taxReporterInvoiceRepository.getByStampData(invoiceDto.getStampData());
-		if (exist == null) {
-			TaxReporterInvoice invoice = toInvoice(invoiceDto);
-			return taxReporterInvoiceRepository.save(invoice);
+			validStampMachine(invoiceDto.getRegisteredName(), invoiceDto.getRegisteredTin(), invoiceDto.getSdcId());
+			TaxReporterInvoice exist = taxReporterInvoiceRepository.getByStampData(invoiceDto.getStampData());
+			if (exist == null) {
+				TaxReporterInvoice invoice = toInvoice(invoiceDto);
+				return taxReporterInvoiceRepository.save(invoice);
 
-		} else {
-			return exist;
+			} else {
+				return exist;
+			}
+		} catch (Exception e) {
+			log.error("createInvoice:{}", e.getMessage(), e);
+			return null;
 		}
+
+	}
+
+	public boolean createInvoices(List<InvoiceDto> invoiceDto) {
+
+		for (InvoiceDto invoice : invoiceDto) {
+			validStampMachine(invoice.getRegisteredName(), invoice.getRegisteredTin(), invoice.getSdcId());
+			TaxReporterInvoice exist = taxReporterInvoiceRepository.getByStampData(invoice.getStampData());
+			if (exist == null) {
+				TaxReporterInvoice newInvoice = toInvoice(invoice);
+				taxReporterInvoiceRepository.save(newInvoice);
+
+			} else {
+				log.info("Invoice already exists with stamp data: {}", invoice.getStampData());
+			}
+		}
+		return true;
 
 	}
 

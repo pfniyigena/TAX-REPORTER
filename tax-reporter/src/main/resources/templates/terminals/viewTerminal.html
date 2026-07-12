@@ -1,0 +1,30 @@
+<div th:fragment="content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Machine Details</h3>
+            <div class="card-tools">
+                <a th:href="@{/machines}" class="btn btn-tool">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tbody>
+                <tr>
+                    <th>ID</th>
+                    <td th:text="${stampMachine.sdcId}"> </td>
+                </tr>
+                <tr>
+                    <th>LOCATION</th>
+                    <td th:text="${stampMachine.location}"> </td>
+                </tr>
+                <tr>
+                    <th>TOTAL INVOICES</th>
+                    <td th:text="${stampMachine.totalInvoices}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

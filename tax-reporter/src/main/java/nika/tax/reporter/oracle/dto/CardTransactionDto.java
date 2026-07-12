@@ -1,0 +1,60 @@
+package nika.tax.reporter.oracle.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import nika.tax.reporter.postgres.domain.CardTransaction;
+import nika.tax.reporter.postgres.domain.TerminalMachine;
+import nika.tax.reporter.postgres.domain.v2.Customer;
+
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+public class CardTransactionDto {
+	private String dateTimeTransaction;
+	private String clientName;
+	private String cardNumber;
+	private String plateNumber;
+	private String posName;
+	private int posNumber;
+	private String addressName;
+	private String addressDescription;
+	private String serviceName;
+	private BigDecimal quantity;
+	private BigDecimal unitPrice;
+	private BigDecimal totalAmount;
+	private String tagNumber;
+	private int posId;
+	private int serviceId;
+	private int clientId;
+	private int addressId;
+	private String transactionGuid;
+
+	public CardTransaction toEntity() {
+		String raw = this.dateTimeTransaction; // "01/07/2026 14:35:22"
+		LocalDateTime rawDateTimeTrn = LocalDateTime.parse(raw, DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+		return CardTransaction.builder().dateTimeTransaction(rawDateTimeTrn).clientName(this.clientName)
+				.cardNumber(this.cardNumber).plateNumber(this.plateNumber).posName(this.posName)
+				.posNumber(this.posNumber).addressName(this.addressName).addressDescription(this.addressDescription)
+				.serviceName(this.serviceName).quantity(this.quantity).unitPrice(this.unitPrice)
+				.totalAmount(this.totalAmount).tagNumber(this.tagNumber).posId(this.posId).serviceId(this.serviceId)
+				.clientId(this.clientId).addressId(this.addressId).transactionGuid(this.transactionGuid).build();
+	}
+
+	public TerminalMachine toTerminalMachineEntity() {
+		return TerminalMachine.builder().posId(this.posId).posName(this.posName).posNumber(this.posNumber)
+				.addressName(this.addressName).addressDescription(this.addressDescription).build();
+	}
+
+	public Customer toCustomerEntity() {
+		return Customer.builder().clientId(this.clientId).clientName(this.clientName).build();
+	}
+}

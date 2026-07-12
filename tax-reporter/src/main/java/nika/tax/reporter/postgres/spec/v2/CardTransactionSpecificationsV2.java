@@ -1,0 +1,77 @@
+package nika.tax.reporter.postgres.spec.v2;
+
+import java.time.LocalDateTime;
+
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.util.StringUtils;
+
+import nika.tax.reporter.postgres.domain.CardTransaction;
+import nika.tax.reporter.postgres.filter.v2.CardTransactionFilterV2;
+
+public final class CardTransactionSpecificationsV2 {
+
+    private CardTransactionSpecificationsV2() {
+    }
+
+    public static Specification<CardTransaction> build(CardTransactionFilterV2 filter) {
+    	Specification<CardTransaction> spec = Specification.allOf();
+
+        if (filter == null) {
+            return spec;
+        }
+
+        if (StringUtils.hasText(filter.getQ())) {
+            String like = "%" + filter.getQ().trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.or(
+                    cb.like(cb.lower(cb.coalesce(root.get("clientName"), "")), like),
+                    cb.like(cb.lower(cb.coalesce(root.get("cardNumber"), "")), like),
+                    cb.like(cb.lower(cb.coalesce(root.get("plateNumber"), "")), like),
+                    cb.like(cb.lower(cb.coalesce(root.get("posName"), "")), like),
+                    cb.like(cb.lower(cb.coalesce(root.get("transactionGuid"), "")), like),
+                    cb.like(cb.lower(cb.coalesce(root.get("sdcId"), "")), like),
+                    cb.like(cb.lower(cb.coalesce(root.get("stampData"), "")), like)));
+        }
+
+        if (StringUtils.hasText(filter.getStatus())) {
+            switch (filter.getStatus().toUpperCase()) {
+                case "PROCESSED" -> spec = spec.and((root, query, cb) ->
+                        cb.isTrue(root.get("processed")));
+                case "FAILED" -> spec = spec.and((root, query, cb) ->
+                        cb.isTrue(root.get("failed")));
+                case "PENDING" -> spec = spec.and((root, query, cb) ->
+                        cb.and(cb.isFalse(root.get("processed")), cb.isFalse(root.get("failed"))));
+                default -> {
+                    // unrecognized value: ignore rather than fail the whole query
+                }
+            }
+        }
+
+        if (filter.getDateFrom() != null) {
+            LocalDateTime from = filter.getDateFrom().atStartOfDay();
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("dateTimeTransaction"), from));
+        }
+
+        if (filter.getDateTo() != null) {
+            LocalDateTime to = filter.getDateTo().plusDays(1).atStartOfDay();
+            spec = spec.and((root, query, cb) -> cb.lessThan(root.get("dateTimeTransaction"), to));
+        }
+
+        if (filter.getMinAmount() != null) {
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("totalAmount"), filter.getMinAmount()));
+        }
+
+        if (filter.getMaxAmount() != null) {
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("totalAmount"), filter.getMaxAmount()));
+        }
+
+        if (filter.getMachineIds() != null && !filter.getMachineIds().isEmpty()) {
+            spec = spec.and((root, query, cb) -> root.get("machine").get("id").in(filter.getMachineIds()));
+        }
+
+        if (filter.getCustomerIds() != null && !filter.getCustomerIds().isEmpty()) {
+            spec = spec.and((root, query, cb) -> root.get("customer").get("id").in(filter.getCustomerIds()));
+        }
+
+        return spec;
+    }
+}

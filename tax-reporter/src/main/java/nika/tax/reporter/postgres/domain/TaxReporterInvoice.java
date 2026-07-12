@@ -2,6 +2,7 @@ package nika.tax.reporter.postgres.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.*;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 @Table(name = "tax_reporter_invoice")
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class TaxReporterInvoice extends AbstractEntity {
     /**
 	 * 
@@ -53,15 +55,18 @@ public class TaxReporterInvoice extends AbstractEntity {
     private String plateNumber;
     @Column(name = "erp_code")
     private String erpCode;
+	@Column(name = "processed")
+	@Builder.Default
+	private Boolean processed = Boolean.FALSE;
+	@Lob
+	@Column(name = "failure_reason",columnDefinition = "TEXT")
+	private String failureReason;
     @Transient
     @Getter(AccessLevel.NONE)
     private String stampNumber;
-
-
     public String getStampNumber() {
         if (this.stampData != null && !this.stampData.isEmpty())
             this.stampNumber = this.stampData.split(",")[0] + "/" + this.stampData.split(",")[1];
-
         return this.stampNumber;
     }
 

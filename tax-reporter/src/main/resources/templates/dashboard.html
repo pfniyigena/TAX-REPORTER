@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <div th:fragment="content">
   <div class="container-fluid">
     <!-- Small boxes (Stat box) -->
@@ -21,7 +23,6 @@
         <div class="small-box bg-success">
           <div class="inner">
             <h3 th:text="${machineSize}"><sup style="font-size: 20px">%</sup></h3>
-
             <p>Stamp Machines</p>
           </div>
           <div class="icon">
@@ -33,25 +34,9 @@
       <!-- ./col -->
       <div class="col-lg-3 col-6">
         <!-- small box -->
-        <div class="small-box bg-warning">
-          <div class="inner">
-            <h3 th:text="${institutionSize}"></h3>
-
-            <p>Institutions</p>
-          </div>
-          <div class="icon">
-            <i class="ion ion-person-add"></i>
-          </div>
-          <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
-        </div>
-      </div>
-      <!-- ./col -->
-      <div class="col-lg-3 col-6">
-        <!-- small box -->
         <div class="small-box bg-danger">
           <div class="inner">
             <h3 th:text="${invoiceSize}"></h3>
-
             <p>Invoices</p>
           </div>
           <div class="icon">
@@ -61,7 +46,78 @@
         </div>
       </div>
       <!-- ./col -->
+      <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3 th:text="${institutionSize}"></h3>
+            <p>Terminal Machine</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-person-add"></i>
+          </div>
+          <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-info">
+          <div class="inner">
+            <h3 th:text="${institutionSize}"></h3>
+            <p>Card Transactions</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-bag"></i>
+          </div>
+          <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+      <!-- ./col -->
+      <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-success">
+          <div class="inner">
+            <h3 th:text="${machineSize}"><sup style="font-size: 20px">%</sup></h3>
+            <p>Transactions Processed</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-stats-bars"></i>
+          </div>
+          <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+       <!-- ./col -->
+      <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-danger">
+          <div class="inner">
+            <h3 th:text="${invoiceSize}"></h3>
+            <p>Transactions No Processed</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-pie-graph"></i>
+          </div>
+          <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+      <!-- ./col -->
+      <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3 th:text="${institutionSize}"></h3>
+            <p>Transactions Failed</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-person-add"></i>
+          </div>
+          <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
     </div>
   </div>
 </div>
+</html>
 
