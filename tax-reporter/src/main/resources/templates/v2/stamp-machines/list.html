@@ -27,7 +27,7 @@
     <form class="crud-search" method="get" th:action="@{/v2/stamp-machines}">
       <input type="text" name="q" placeholder="Search serial number or model…" th:value="${q}">
       <button type="submit" class="btn btn-ghost">Search</button>
-      <a class="btn btn-ghost" th:if="${q}" th:href="@{/stamp-machines}">Clear</a>
+      <a class="btn btn-ghost" th:if="${q}" th:href="@{/v2/stamp-machines}">Clear</a>
     </form>
 
     <div class="crud-count">

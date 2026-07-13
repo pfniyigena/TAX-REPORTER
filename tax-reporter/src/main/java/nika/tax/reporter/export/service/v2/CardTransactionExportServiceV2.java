@@ -33,10 +33,11 @@ import nika.tax.reporter.postgres.domain.CardTransaction;
 import nika.tax.reporter.postgres.filter.v2.CardTransactionFilterV2;
 import nika.tax.reporter.postgres.repository.v2.CardTransactionRepositoryV2;
 import nika.tax.reporter.postgres.spec.v2.CardTransactionSpecificationsV2;
+ 
 
 @Service
 @RequiredArgsConstructor
-public class CardTransactionExportServiceV2 {
+public class CardTransactionExportServiceV2<CardTransactionRepository> {
 
     /** Excel is streamed page-by-page so exporting the full filtered set doesn't blow up memory. */
     private static final int EXCEL_BATCH_SIZE = 1000;
@@ -171,7 +172,7 @@ public class CardTransactionExportServiceV2 {
 
             com.lowagie.text.Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16);
             com.lowagie.text.Font metaFont = FontFactory.getFont(FontFactory.HELVETICA, 9);
-            metaFont.setColor(new Color(90, 96, 112));
+            metaFont.setColor(new  Color(90, 96, 112));
 
             Paragraph title = new Paragraph("Transaction Ledger", titleFont);
             document.add(title);
@@ -236,7 +237,7 @@ public class CardTransactionExportServiceV2 {
     }
 
     private String statusLabel(CardTransaction tx) {
-        if (Boolean.TRUE.equals(tx.getFailed())) {
+        if (Boolean.TRUE.equals(tx.getProcessed()) && !Boolean.TRUE.equals(tx.getSuccess())) {
             return "Failed";
         }
         if (Boolean.TRUE.equals(tx.getProcessed())) {

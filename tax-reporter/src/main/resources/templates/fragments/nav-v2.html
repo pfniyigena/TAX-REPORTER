@@ -9,7 +9,7 @@
 	</div>
 
 	<nav class="nav-group">
-		<div class="nav-section">
+		<div class="nav-section" sec:authorize="hasRole('ADMIN')">
 			<div class="nav-label">Overview</div>
 			<a class="nav-item"
 				th:classappend="${active == 'dashboard'} ? 'active'"
@@ -23,29 +23,27 @@
 				th:classappend="${active == 'transactions'} ? 'active'"
 				th:href="@{/v2/transactions}"> <span class="glyph">≡</span>
 				Transactions
-			</a> 
-			<a class="nav-item"
+			</a> <a class="nav-item"
 				th:classappend="${active == 'invoices'} ? 'active'"
 				th:href="@{/v2/invoices}"> <span class="glyph">⇄</span> Invoices
-			</a> 
-			<a class="nav-item"
+			</a> <a class="nav-item"
 				th:classappend="${active == 'machines'} ? 'active'"
-				th:href="@{/v2/machines}"> <span class="glyph">▭</span> Terminal
-				Machines
+				th:href="@{/v2/machines}" sec:authorize="hasRole('ADMIN')"> <span
+				class="glyph">▭</span> Terminal Machines
 			</a> <a class="nav-item"
 				th:classappend="${active == 'customers'} ? 'active'"
-				th:href="@{/v2/customers}"> <span class="glyph">☺</span>
+				th:href="@{/v2/customers}" sec:authorize="hasRole('ADMIN')"> <span class="glyph">☺</span>
 				Customers
 			</a> <a class="nav-item"
 				th:classappend="${active == 'stampMachines'} ? 'active'"
-				th:href="@{/v2/stamp-machines}"> <span class="glyph">◈</span>
+				th:href="@{/v2/stamp-machines}" sec:authorize="hasRole('ADMIN')"> <span class="glyph">◈</span>
 				SDC Machines
 			</a>
 		</div>
 		<div class="nav-section">
 			<div class="nav-label">System</div>
 			<a class="nav-item" th:classappend="${active == 'users'} ? 'active'"
-				th:href="@{/v2/users}"> <span class="glyph">⚉</span> Users
+				th:href="@{/v2/users}" sec:authorize="hasRole('ADMIN')"> <span class="glyph">⚉</span> Users
 			</a>
 		</div>
 	</nav>
@@ -59,7 +57,7 @@
 				<div class="role">Analyst</div>
 			</div>
 		</div>
-		<form class="logout-form" th:action="@{/logout}" method="post">
+		<form class="logout-form" th:action="@{/v2/logout}" method="post">
 			<button type="submit" class="logout-link">⏻ Sign out</button>
 		</form>
 	</div>

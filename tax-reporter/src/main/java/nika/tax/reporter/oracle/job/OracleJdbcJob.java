@@ -127,6 +127,7 @@ public class OracleJdbcJob {
 					CardTransaction newTransaction = transaction.toEntity();
 					newTransaction.setMachine(terminalMachine); // if relationship exists
 					newTransaction.setCustomer(customer); // if relationship exists
+					newTransaction.setSdcId(terminalMachine.getSdcId()); // set sdcId from terminal machine
 					newTransaction = cardTransactionRepository.save(newTransaction);
 					log.info("Saved new card transaction: {}", newTransaction);
 				});

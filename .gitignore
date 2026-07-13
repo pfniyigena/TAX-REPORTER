@@ -1,1 +1,23 @@
 /.metadata/
+/.sonarlint/
+.sonarlint/**
+.sonarlint/
+/target
+/target/**
+# Eclipse / STS
+.project
+.classpath
+.settings/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# SonarLint
+.sonarlint/
+**/.sonarlint/
+.settings/org.sonarlint.eclipse.core.prefs
+.idea/sonarlint/

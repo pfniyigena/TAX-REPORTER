@@ -77,7 +77,7 @@
 								id="stampMachineId" th:field="*{stampMachineId}">
 								<option value="">None</option>
 								<option th:each="s : ${stampMachines}" th:value="${s.id}"
-									th:text="${s.sdcId ?: s.id}">SN-00123</option>
+									th:text="${(s.sdcId ?: s.id) + ' - ' + s.location}">SN-00123</option>
 							</select>
 						</div>
 					</div>
@@ -88,7 +88,7 @@
 					</div>
 
 					<div class="crud-form-actions">
-						<a class="btn btn-ghost" th:href="@{/machines}">Cancel</a>
+						<a class="btn btn-ghost" th:href="@{/v2/machines}">Cancel</a>
 						<button type="submit" class="btn btn-primary"
 							th:text="${isEdit} ? 'Save changes' : 'Create machine'">Create
 							machine</button>

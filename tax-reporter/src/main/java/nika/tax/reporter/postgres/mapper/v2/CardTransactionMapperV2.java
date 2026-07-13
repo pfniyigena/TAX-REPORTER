@@ -33,7 +33,7 @@ public final class CardTransactionMapperV2 {
                 .stampData(entity.getStampData())
                 .transactionGuid(entity.getTransactionGuid())
                 .processed(entity.getProcessed())
-                .failed(entity.getFailed())
+                .success(entity.getSuccess())
                 .build();
     }
 
@@ -60,7 +60,7 @@ public final class CardTransactionMapperV2 {
         entity.setStampData(blankToNull(form.getStampData()));
         entity.setTransactionGuid(blankToNull(form.getTransactionGuid()));
         entity.setProcessed(form.getProcessed() != null ? form.getProcessed() : Boolean.FALSE);
-        entity.setFailed(form.getFailed() != null ? form.getFailed() : Boolean.FALSE);
+        entity.setSuccess(form.getSuccess() != null ? form.getSuccess() : Boolean.FALSE);
     }
 
     private static String blankToNull(String value) {

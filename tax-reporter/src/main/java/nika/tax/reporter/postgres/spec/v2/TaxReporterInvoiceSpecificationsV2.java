@@ -32,7 +32,7 @@ public final class TaxReporterInvoiceSpecificationsV2 {
                     cb.like(cb.lower(cb.coalesce(root.get("stampData"), "")), like),
                     cb.like(cb.lower(cb.coalesce(root.get("plateNumber"), "")), like),
                     cb.like(cb.lower(cb.coalesce(root.get("erpCode"), "")), like),
-                    cb.like(root.get("receiptNumber").as(String.class), like)));
+                    cb.like(cb.function("str", String.class, root.get("receiptNumber")), like)));
         }
 
         if (StringUtils.hasText(filter.getStatus())) {

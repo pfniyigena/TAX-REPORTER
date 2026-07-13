@@ -60,5 +60,5 @@ public class CardTransactionFormV2 {
 	private Boolean processed = Boolean.FALSE;
 
 	@Builder.Default
-	private Boolean failed = Boolean.FALSE;
+	private Boolean success = Boolean.FALSE;
 }

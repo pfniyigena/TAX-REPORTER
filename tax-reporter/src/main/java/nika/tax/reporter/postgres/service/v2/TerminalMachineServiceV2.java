@@ -28,7 +28,7 @@ public class TerminalMachineServiceV2 {
     private final StampMachineRepository stampMachineRepository;
 
     public Page<TerminalMachine> search(String q, Pageable pageable) {
-        Specification<TerminalMachine> spec = Specification.where(null);
+        Specification<TerminalMachine> spec = Specification.allOf();
         if (StringUtils.hasText(q)) {
             String like = "%" + q.trim().toLowerCase() + "%";
             spec = spec.and((root, query, cb) -> cb.or(

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Transaction Detail — Tax Reporter</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<th:block th:replace="~{fragments/styles :: base}"></th:block>
+<th:block th:replace="~{fragments/styles-v2 :: base}"></th:block>
 <style>
   .detail-card{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px 26px;max-width:920px;}
   .detail-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;margin-bottom:18px;border-bottom:2px solid var(--ink);}
@@ -41,7 +41,7 @@
 <body>
 <div class="shell">
 
-  <aside th:replace="~{fragments/nav :: sidebar(active='transactions')}"></aside>
+  <aside th:replace="~{fragments/nav-v2 :: sidebar(active='transactions')}"></aside>
 
   <main class="main">
 
@@ -53,7 +53,7 @@
         <span class="sub">Record #<span th:text="${tx.id}">1024</span></span>
       </div>
     </div>
-    <a class="btn btn-ghost" th:href="@{/transactions}">← Back to ledger</a>
+    <a class="btn btn-ghost" th:href="@{/v2/transactions}">← Back to ledger</a>
   </header>
 
   <div class="flash-banner" th:if="${flashMessage}" th:text="${flashMessage}">Transaction updated.</div>
@@ -64,9 +64,9 @@
       <div>
         <div class="id" th:text="${tx.transactionGuid}">a1b2c3d4-...</div>
         <div style="margin-top:8px;">
-          <span class="status-pill status-FAILED"    th:if="${tx.failed == true}">Failed</span>
-          <span class="status-pill status-PROCESSED" th:if="${tx.failed != true and tx.processed == true}">Processed</span>
-          <span class="status-pill status-PENDING"   th:if="${tx.failed != true and tx.processed != true}">Pending</span>
+          <span class="status-pill status-FAILED"    th:if="${tx.processed == true and tx.success != true}">Failed</span>
+          <span class="status-pill status-PROCESSED" th:if="${tx.processed == true and tx.success == true}">Processed</span>
+          <span class="status-pill status-PENDING"   th:if="${tx.processed != true}">Pending</span>
         </div>
       </div>
       <div class="amount" th:text="${tx.totalAmount != null} ? ${#numbers.formatDecimal(tx.totalAmount, 1, 'COMMA', 2, 'POINT')} : '—'">12,450.00</div>
@@ -89,7 +89,7 @@
         </div>
         <div class="detail-item">
           <div class="label">Last updated</div>
-          <div class="value mono" th:text="${tx.updatedAt != null} ? ${#temporals.format(tx.updatedAt, 'dd MMM yyyy HH:mm')} : '—'">—</div>
+          <div class="value mono" th:text="${tx.modifiedAt != null} ? ${#temporals.format(tx.modifiedAt, 'dd MMM yyyy HH:mm')} : '—'">—</div>
         </div>
       </div>
     </div>
@@ -187,8 +187,8 @@
     </div>
 
     <div class="detail-actions">
-      <a class="btn btn-ghost" th:href="@{/transactions}">Back to ledger</a>
-      <a class="btn btn-primary" th:href="@{/transactions/{id}/edit(id=${tx.id})}">Edit transaction</a>
+      <a class="btn btn-ghost" th:href="@{/v2/transactions}">Back to ledger</a>
+      <a class="btn btn-primary" th:href="@{/v2/transactions/{id}/edit(id=${tx.id})}">Edit transaction</a>
     </div>
   </div>
 

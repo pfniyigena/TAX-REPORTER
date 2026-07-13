@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Invoice Detail — Tax Reporter</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<th:block th:replace="~{fragments/styles :: base}"></th:block>
+<th:block th:replace="~{fragments/styles-v2 :: base}"></th:block>
 <style>
   .detail-card{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px 26px;max-width:960px;}
   .detail-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;margin-bottom:18px;border-bottom:2px solid var(--ink);}
@@ -45,7 +45,7 @@
 <body>
 <div class="shell">
 
-  <aside th:replace="~{fragments/nav :: sidebar(active='invoices')}"></aside>
+  <aside th:replace="~{fragments/nav-v2 :: sidebar(active='invoices')}"></aside>
 
   <main class="main">
 
@@ -178,7 +178,7 @@
         </div>
         <div class="detail-item">
           <div class="label">Last updated</div>
-          <div class="value mono" th:text="${inv.updatedAt != null} ? ${#temporals.format(inv.updatedAt, 'dd MMM yyyy HH:mm')} : '—'">—</div>
+          <div class="value mono" th:text="${inv.modifiedAt != null} ? ${#temporals.format(inv.modifiedAt, 'dd MMM yyyy HH:mm')} : '—'">—</div>
         </div>
       </div>
     </div>

@@ -65,9 +65,6 @@ public class CardTransaction extends AbstractEntity {
 	@Column(name = "processed")
 	@Builder.Default
 	private Boolean processed = Boolean.FALSE;
-	@Column(name = "failed")
-	@Builder.Default
-	private Boolean failed = Boolean.FALSE;
 	@Column(name = "success")
 	@Builder.Default
 	private Boolean success = Boolean.FALSE;

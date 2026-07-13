@@ -14,7 +14,7 @@ public final class CardTransactionSpecificationsV2 {
     }
 
     public static Specification<CardTransaction> build(CardTransactionFilterV2 filter) {
-    	Specification<CardTransaction> spec = Specification.allOf();
+        Specification<CardTransaction> spec = Specification.allOf();
 
         if (filter == null) {
             return spec;
@@ -35,11 +35,11 @@ public final class CardTransactionSpecificationsV2 {
         if (StringUtils.hasText(filter.getStatus())) {
             switch (filter.getStatus().toUpperCase()) {
                 case "PROCESSED" -> spec = spec.and((root, query, cb) ->
-                        cb.isTrue(root.get("processed")));
+                        cb.and(cb.isTrue(root.get("processed")), cb.isTrue(root.get("success"))));
                 case "FAILED" -> spec = spec.and((root, query, cb) ->
-                        cb.isTrue(root.get("failed")));
+                        cb.and(cb.isTrue(root.get("processed")), cb.isFalse(root.get("success"))));
                 case "PENDING" -> spec = spec.and((root, query, cb) ->
-                        cb.and(cb.isFalse(root.get("processed")), cb.isFalse(root.get("failed"))));
+                        cb.isFalse(root.get("processed")));
                 default -> {
                     // unrecognized value: ignore rather than fail the whole query
                 }

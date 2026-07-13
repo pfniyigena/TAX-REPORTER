@@ -168,7 +168,7 @@
         <div>SOURCE: MAGICASH</div>
         <div th:text="'AS OF ' + ${#temporals.format(#temporals.createNow(), 'dd MMM yyyy, HH:mm')}">AS OF 04 JUL 2026, 09:12</div>
       </div>
-      <a class="btn btn-primary" th:href="@{/v2/transactions/new}" style="font-family:'Inter',sans-serif;">+ New Transaction</a>
+     <!--  <a class="btn btn-primary" th:href="@{/v2/transactions/new}" style="font-family:'Inter',sans-serif;">+ New Transaction</a> -->
     </div>
   </header>
 
@@ -276,7 +276,7 @@
       </span>
       <span class="chip" th:if="${filter.minAmount != null or filter.maxAmount != null}">
         amount: <span th:text="${(filter.minAmount != null ? filter.minAmount : '0') + ' – ' + (filter.maxAmount != null ? filter.maxAmount : '∞')}">0 – ∞</span>
-        <a th:href="@{/v2/transactions(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},machineId=${filter.machineIds},customerId=${filter.customerIds})}">&times;</a>
+        <a th:href="@{/	v2/transactions(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},machineId=${filter.machineIds},customerId=${filter.customerIds})}">&times;</a>
       </span>
       <span class="chip" th:if="${filter.machineIds != null and !filter.machineIds.isEmpty()}">
         machine: <span th:text="${selectedMachineLabel ?: (filter.machineIds.size() + ' selected')}">Kigali Fuel Station #4</span>
@@ -368,9 +368,9 @@
               12,450.00
             </td>
             <td>
-              <span class="status-pill status-FAILED"    th:if="${tx.failed == true}">Failed</span>
-              <span class="status-pill status-PROCESSED" th:if="${tx.failed != true and tx.processed == true}">Processed</span>
-              <span class="status-pill status-PENDING"   th:if="${tx.failed != true and tx.processed != true}">Pending</span>
+              <span class="status-pill status-FAILED"    th:if="${tx.processed == true and tx.success != true}">Failed</span>
+              <span class="status-pill status-PROCESSED" th:if="${tx.processed == true and tx.success == true}">Processed</span>
+              <span class="status-pill status-PENDING"   th:if="${tx.processed != true}">Pending</span>
             </td>
             <td class="num" style="white-space:nowrap;">
               <a th:href="@{/v2/transactions/{id}(id=${tx.id})}" style="font-size:12.5px;font-weight:600;color:var(--green);text-decoration:none;">View</a>
@@ -425,7 +425,7 @@
          th:href="@{/v2/transactions(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},machineId=${param.machineId},customerId=${param.customerId},size=${transactions.size},sort=${param.sort},page=${transactions.totalPages - 1})}">»</a>
     </div>
 
-    <form class="jump" th:action="@{/transactions}" method="get" onsubmit="return jumpToPage(event)">
+    <form class="jump" th:action="@{/v2/transactions}" method="get" onsubmit="return jumpToPage(event)">
       <input type="hidden" name="q" th:value="${param.q}">
       <input type="hidden" name="status" th:value="${param.status}">
       <input type="hidden" name="dateFrom" th:if="${filter.dateFrom != null}" th:value="${param.dateFrom}">
