@@ -1,6 +1,7 @@
 package nika.tax.reporter.postgres.service.v2;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -134,7 +135,30 @@ public class CardTransactionServiceV2 {
 				invoice.setProcessed(Boolean.TRUE);
 				taxReporterInvoiceRepository.save(invoice);
 				return invoice.getStampData();
-			} else {
+			}
+
+			else if (transactionAmount.toBigInteger().compareTo(invoiceAmount.toBigInteger()) == 0) {
+				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
+						invoice.getId());
+				invoice.setProcessed(Boolean.TRUE);
+				taxReporterInvoiceRepository.save(invoice);
+				return invoice.getStampData();
+			}
+			else if (transactionAmount.setScale(0, RoundingMode.DOWN).compareTo(invoiceAmount.setScale(0, RoundingMode.DOWN)) == 0) {
+				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
+						invoice.getId());
+				invoice.setProcessed(Boolean.TRUE);
+				taxReporterInvoiceRepository.save(invoice);
+				return invoice.getStampData();
+			}
+			else if (transactionAmount.setScale(0, RoundingMode.HALF_UP).compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0) {
+				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
+						invoice.getId());
+				invoice.setProcessed(Boolean.TRUE);
+				taxReporterInvoiceRepository.save(invoice);
+				return invoice.getStampData();
+			}
+			else {
 				log.info("No match for transaction {} with invoice {}", transaction.getId(), invoice.getId());
 
 			}

@@ -64,6 +64,7 @@
     font-size:13px;color:var(--ink);cursor:pointer;
   }
   .dropdown-option:hover{background:var(--paper);}
+  .dropdown-option[hidden]{display:none;}
   .dropdown-option input{width:15px;height:15px;flex:0 0 auto;}
   .dropdown-option-empty{font-size:12.5px;color:var(--ink-faint);padding:10px 4px;text-align:center;}
   .chip{
@@ -157,7 +158,7 @@
   <!-- ===================== Topbar ===================== -->
   <header class="topbar">
     <div style="display:flex;align-items:baseline;gap:12px;">
-      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle menu">☰</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
       <div>
         <h1>Transaction Ledger</h1>
         <span class="sub">Card transactions — Magicash reconciliation</span>
@@ -207,54 +208,55 @@
         <label for="maxAmount">Max amount</label>
         <input type="number" step="0.01" id="maxAmount" name="maxAmount" placeholder="No limit" th:value="${filter.maxAmount}">
       </div>
+
+      <!-- Terminal / POS machine -->
       <div class="field checkbox-dropdown" data-all-label="All machines" data-noun="machines selected">
         <label>Terminal / POS machine</label>
-        <button type="button" class="dropdown-toggle" onclick="toggleDropdown(this, event)">
+        <button type="button" class="dropdown-toggle">
           <span class="dropdown-label">All machines</span>
           <span class="chevron">▾</span>
         </button>
         <div class="dropdown-panel" hidden>
-          <input type="text" class="dropdown-search" placeholder="Search machines…"
-                 oninput="filterDropdownOptions(this)" onclick="event.stopPropagation()">
+          <input type="text" class="dropdown-search" placeholder="Search machines…">
           <div class="dropdown-actions">
-            <button type="button" onclick="setAllDropdownCheckboxes(this, true)">Select all</button>
-            <button type="button" onclick="setAllDropdownCheckboxes(this, false)">Clear</button>
+            <button type="button" data-action="select-all">Select all</button>
+            <button type="button" data-action="clear">Clear</button>
           </div>
-          <div class="dropdown-list" onclick="event.stopPropagation()">
+          <div class="dropdown-list">
             <label class="dropdown-option" th:each="m : ${machines}">
               <input type="checkbox" name="machineId" th:value="${m.id}"
-                     th:checked="${filter.machineIds != null and filter.machineIds.contains(m.id)}"
-                     onchange="updateDropdownLabel(this)">
+                     th:checked="${filter.machineIds != null and filter.machineIds.contains(m.id)}">
               <span th:text="${(m.posName ?: 'Unnamed') + (m.posNumber != null ? ' (#' + m.posNumber + ')' : '')}">Kigali Fuel Station #4</span>
             </label>
             <div class="dropdown-option-empty" hidden>No machines match "<span class="search-echo"></span>"</div>
           </div>
         </div>
       </div>
+
+      <!-- Customer -->
       <div class="field checkbox-dropdown" data-all-label="All customers" data-noun="customers selected">
         <label>Customer</label>
-        <button type="button" class="dropdown-toggle" onclick="toggleDropdown(this, event)">
+        <button type="button" class="dropdown-toggle">
           <span class="dropdown-label">All customers</span>
           <span class="chevron">▾</span>
         </button>
         <div class="dropdown-panel" hidden>
-          <input type="text" class="dropdown-search" placeholder="Search customers…"
-                 oninput="filterDropdownOptions(this)" onclick="event.stopPropagation()">
+          <input type="text" class="dropdown-search" placeholder="Search customers…">
           <div class="dropdown-actions">
-            <button type="button" onclick="setAllDropdownCheckboxes(this, true)">Select all</button>
-            <button type="button" onclick="setAllDropdownCheckboxes(this, false)">Clear</button>
+            <button type="button" data-action="select-all">Select all</button>
+            <button type="button" data-action="clear">Clear</button>
           </div>
-          <div class="dropdown-list" onclick="event.stopPropagation()">
+          <div class="dropdown-list">
             <label class="dropdown-option" th:each="c : ${customers}">
               <input type="checkbox" name="customerId" th:value="${c.id}"
-                     th:checked="${filter.customerIds != null and filter.customerIds.contains(c.id)}"
-                     onchange="updateDropdownLabel(this)">
+                     th:checked="${filter.customerIds != null and filter.customerIds.contains(c.id)}">
               <span th:text="${(c.clientName ?: 'Unnamed') + (c.clientTin != null ? ' — TIN ' + c.clientTin : '')}">KAMANA Eric — TIN 123456789</span>
             </label>
             <div class="dropdown-option-empty" hidden>No customers match "<span class="search-echo"></span>"</div>
           </div>
         </div>
       </div>
+
       <div class="filters-actions">
         <button type="submit" class="btn btn-primary">Apply filters</button>
         <a class="btn btn-ghost" th:href="@{/v2/transactions}">Reset</a>
@@ -276,7 +278,7 @@
       </span>
       <span class="chip" th:if="${filter.minAmount != null or filter.maxAmount != null}">
         amount: <span th:text="${(filter.minAmount != null ? filter.minAmount : '0') + ' – ' + (filter.maxAmount != null ? filter.maxAmount : '∞')}">0 – ∞</span>
-        <a th:href="@{/	v2/transactions(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},machineId=${filter.machineIds},customerId=${filter.customerIds})}">&times;</a>
+        <a th:href="@{/v2/transactions(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},machineId=${filter.machineIds},customerId=${filter.customerIds})}">&times;</a>
       </span>
       <span class="chip" th:if="${filter.machineIds != null and !filter.machineIds.isEmpty()}">
         machine: <span th:text="${selectedMachineLabel ?: (filter.machineIds.size() + ' selected')}">Kigali Fuel Station #4</span>
@@ -297,17 +299,16 @@
     </div>
     <div class="page-size">
       <label for="sizeSelect">Rows per page</label>
-      <select id="sizeSelect" onchange="changeSize(this.value)">
+      <select id="sizeSelect">
         <option value="25"  th:selected="${transactions.size == 25}">25</option>
         <option value="50"  th:selected="${transactions.size == 50}">50</option>
         <option value="100" th:selected="${transactions.size == 100}">100</option>
         <option value="250" th:selected="${transactions.size == 250}">250</option>
       </select>
       <span style="width:1px;height:20px;background:var(--line-strong);display:inline-block;margin:0 4px;"></span>
-      <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px;" onclick="startExport('xlsx', this)">⇩ Excel</button>
-      <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px;"
-              title="PDF export is capped at 5,000 rows — use Excel for the full filtered set"
-              onclick="startExport('pdf', this)">⇩ PDF</button>
+      <button type="button" class="btn btn-ghost export-btn" data-format="xlsx" style="padding:6px 12px;font-size:12.5px;">⇩ Excel</button>
+      <button type="button" class="btn btn-ghost export-btn" data-format="pdf" style="padding:6px 12px;font-size:12.5px;"
+              title="PDF export is capped at 5,000 rows — use Excel for the full filtered set">⇩ PDF</button>
       <span id="exportStatus" class="mono" style="font-size:12px;color:var(--ink-soft);"></span>
     </div>
   </div>
@@ -425,7 +426,7 @@
          th:href="@{/v2/transactions(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},machineId=${param.machineId},customerId=${param.customerId},size=${transactions.size},sort=${param.sort},page=${transactions.totalPages - 1})}">»</a>
     </div>
 
-    <form class="jump" th:action="@{/v2/transactions}" method="get" onsubmit="return jumpToPage(event)">
+    <form class="jump" th:action="@{/v2/transactions}" method="get">
       <input type="hidden" name="q" th:value="${param.q}">
       <input type="hidden" name="status" th:value="${param.status}">
       <input type="hidden" name="dateFrom" th:if="${filter.dateFrom != null}" th:value="${param.dateFrom}">
@@ -453,24 +454,79 @@
   const CSRF_TOKEN = document.querySelector('meta[name="_csrf"]')?.content;
   const CSRF_HEADER = document.querySelector('meta[name="_csrf_header"]')?.content;
 
-  // ---------------------------------------------------------------- Checkbox dropdown filters
-  // Shared by every .checkbox-dropdown on the page (machine, customer, ...) —
-  // all state is looked up relative to the clicked element's container, so
-  // adding another one of these filters needs no new JS, just matching markup.
-
-  function toggleDropdown(btn, e){
-    e.stopPropagation();
-    const panel = btn.closest('.checkbox-dropdown').querySelector('.dropdown-panel');
-    panel.hidden = !panel.hidden;
-  }
+  // ---------------------------------------------------------------- Global click/input/change delegation
+  //
+  // Every interactive control on this page used to be wired with inline
+  // onclick/oninput/onchange/onsubmit attributes. Those silently do nothing
+  // if the app ever serves a Content-Security-Policy header without
+  // 'unsafe-inline' for script-src — which is exactly what broke the
+  // Select all / Clear / search controls. Rewritten as delegated listeners
+  // so the whole page works regardless of CSP, and adding a new dropdown or
+  // button later needs no new wiring, just matching markup/data-attributes.
 
   document.addEventListener('click', (e) => {
+    if (e.target.closest('.menu-toggle')) {
+      document.getElementById('sidebar').classList.toggle('open');
+      return;
+    }
+
+    const toggleBtn = e.target.closest('.dropdown-toggle');
+    if (toggleBtn) {
+      e.stopPropagation();
+      const panel = toggleBtn.closest('.checkbox-dropdown').querySelector('.dropdown-panel');
+      panel.hidden = !panel.hidden;
+      return;
+    }
+
+    const actionBtn = e.target.closest('.dropdown-actions button[data-action]');
+    if (actionBtn) {
+      e.stopPropagation();
+      setAllDropdownCheckboxes(actionBtn.closest('.checkbox-dropdown'), actionBtn.dataset.action === 'select-all');
+      return;
+    }
+
+    const exportBtn = e.target.closest('.export-btn');
+    if (exportBtn) {
+      startExport(exportBtn.dataset.format, exportBtn);
+      return;
+    }
+
+    // Clicks anywhere else inside an open panel (search box, option list) must
+    // not be treated as an "outside click" that closes it.
+    if (e.target.closest('.dropdown-panel')) {
+      e.stopPropagation();
+      return;
+    }
+
+    // Genuine outside click: close any open dropdown panels.
     document.querySelectorAll('.checkbox-dropdown').forEach(container => {
       const panel = container.querySelector('.dropdown-panel');
       if (panel && !panel.hidden && !container.contains(e.target)) {
         panel.hidden = true;
       }
     });
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.matches('.dropdown-search')) {
+      filterDropdownOptions(e.target);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'sizeSelect') {
+      changeSize(e.target.value);
+      return;
+    }
+    if (e.target.matches('.dropdown-option input[type="checkbox"]')) {
+      updateDropdownLabelForContainer(e.target.closest('.checkbox-dropdown'));
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.matches('.jump')) {
+      jumpToPage(e);
+    }
   });
 
   function filterDropdownOptions(input){
@@ -490,8 +546,7 @@
     }
   }
 
-  function setAllDropdownCheckboxes(btn, checked){
-    const container = btn.closest('.checkbox-dropdown');
+  function setAllDropdownCheckboxes(container, checked){
     container.querySelectorAll('.dropdown-option input[type="checkbox"]').forEach(cb => {
       // only affect options currently visible under the active search
       if (!cb.closest('.dropdown-option').hidden) {
@@ -499,10 +554,6 @@
       }
     });
     updateDropdownLabelForContainer(container);
-  }
-
-  function updateDropdownLabel(checkbox){
-    updateDropdownLabelForContainer(checkbox.closest('.checkbox-dropdown'));
   }
 
   function updateDropdownLabelForContainer(container){
@@ -546,9 +597,8 @@
   function jumpToPage(e){
     const input = e.target.querySelector('input[name="page"]');
     const val = parseInt(input.value, 10);
-    if (!val || val < 1){ e.preventDefault(); return false; }
+    if (!val || val < 1){ e.preventDefault(); return; }
     input.value = val - 1;
-    return true;
   }
 
   // ---------------------------------------------------------------- Export
