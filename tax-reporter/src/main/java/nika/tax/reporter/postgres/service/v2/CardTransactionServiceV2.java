@@ -67,6 +67,28 @@ public class CardTransactionServiceV2 {
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
+	/**
+	 * Manual one-click "process this transaction" action from the detail view — a
+	 * shortcut for what's already possible via the edit form's Processed/Success
+	 * checkboxes, not a new capability. Marks the transaction both processed and
+	 * successful: a human confirming "this is fine" via this button is a distinct
+	 * action from the automated matching engine, which can also mark a transaction
+	 * processed-but-failed; this manual path only ever represents a successful
+	 * outcome, since a "manually mark this as failed" action isn't what this button
+	 * is for — that's still an edit-form change, not a one-click action.
+	 */
+	public CardTransaction markProcessed(UUID id) {
+		CardTransaction transaction = getOrThrow(id);
+		String stampData = processTransaction(transaction);
+		if (stampData != null) {
+			transaction.setStampData(stampData);
+			transaction.setSuccess(Boolean.TRUE);
+		}
+		transaction.setProcessed(true);
+		cardTransactionRepository.save(transaction);
+		return transaction;
+	}
+
 	public void matchAndProcessTransactions(String sdcId) {
 
 		var unprocessedTransactions = cardTransactionRepository
@@ -107,8 +129,7 @@ public class CardTransactionServiceV2 {
 								.compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0)
 						|| (transactionAmount2.setScale(0, RoundingMode.HALF_UP)
 								.compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0)
-						|| isWithinMagnitude(transactionAmount, invoiceAmount)
-						) {
+						|| isWithinMagnitude(transactionAmount, invoiceAmount)) {
 					log.info(
 							"Matched transaction {} with invoice {} on transaction amount:{} on date:{} based on amount and date",
 							transaction.getId(), invoice.getId(), transaction.getTotalAmount(),
@@ -124,7 +145,7 @@ public class CardTransactionServiceV2 {
 				log.info(
 						"No match for transaction {} with invoice {} on transaction amount:{} on date:{} of SDC ID:{}, Station:{}Go to processTransactionAny for further matching",
 						transaction.getId(), invoice.getId(), transaction.getTotalAmount(),
-						transaction.getDateTimeTransaction(),transaction.getSdcId(),transaction.getPosName());
+						transaction.getDateTimeTransaction(), transaction.getSdcId(), transaction.getPosName());
 
 			}
 
@@ -132,23 +153,20 @@ public class CardTransactionServiceV2 {
 		return null;
 	}
 
-	
-
 	public int resetProcessedTransactions() {
 
 		return cardTransactionRepository.resetProcessedTransactions();
 	}
-	
+
 	private boolean isWithinMagnitude(BigDecimal a, BigDecimal b) {
-	    BigDecimal difference = a.subtract(b).abs();
-	    BigDecimal smaller = a.min(b).abs();
+		BigDecimal difference = a.subtract(b).abs();
+		BigDecimal smaller = a.min(b).abs();
 
-	    int differenceDigits = difference.stripTrailingZeros().precision()
-	            - difference.stripTrailingZeros().scale();
+		int differenceDigits = difference.stripTrailingZeros().precision() - difference.stripTrailingZeros().scale();
 
-	    int smallerDigits = smaller.stripTrailingZeros().precision()
-	            - smaller.stripTrailingZeros().scale();
+		int smallerDigits = smaller.stripTrailingZeros().precision() - smaller.stripTrailingZeros().scale();
 
-	    return differenceDigits < smallerDigits;
+		return differenceDigits < smallerDigits;
 	}
+
 }

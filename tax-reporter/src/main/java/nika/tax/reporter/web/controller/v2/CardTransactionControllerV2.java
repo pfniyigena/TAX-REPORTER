@@ -158,7 +158,13 @@ public class CardTransactionControllerV2 {
 		redirectAttributes.addFlashAttribute("flashMessage", "Transaction updated.");
 		return "redirect:/v2/transactions/" + id;
 	}
-
+	 @PostMapping("/{id}/process")
+	    public String process(@PathVariable UUID id, Authentication authentication, RedirectAttributes redirectAttributes) {
+	        assertAccessible(cardTransactionService.getOrThrow(id), authentication);
+	        cardTransactionService.markProcessed(id);
+	        redirectAttributes.addFlashAttribute("flashMessage", "Transaction marked as processed.");
+	        return "redirect:/v2/transactions/" + id;
+	    }
 	/**
 	 * Blocks a ROLE_CUSTOMER_SCOPED user from reaching a transaction outside their
 	 * assigned customers via a direct/bookmarked/guessed URL — the list page's
