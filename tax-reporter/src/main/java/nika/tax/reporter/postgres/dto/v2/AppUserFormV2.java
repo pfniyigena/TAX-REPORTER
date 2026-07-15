@@ -1,5 +1,6 @@
 package nika.tax.reporter.postgres.dto.v2;
 
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
@@ -34,4 +35,14 @@ public class AppUserFormV2 {
      * validation annotation, so it's checked manually in AppUserService instead.
      */
     private String password;
+
+    /**
+     * Only meaningful when role is ROLE_CUSTOMER_SCOPED — ignored entirely for
+     * every other role. Kept as a plain list here regardless of role so the
+     * form doesn't lose whatever was selected if validation fails and the
+     * page re-renders.
+     */
+    @Builder.Default
+    private List<UUID> accessibleCustomerIds = List.of();
 }
+

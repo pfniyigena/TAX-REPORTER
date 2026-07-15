@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
 <meta charset="UTF-8">
 <title>Transaction Ledger — Tax Reporter</title>
@@ -376,7 +376,7 @@
             <td class="num" style="white-space:nowrap;">
               <a th:href="@{/v2/transactions/{id}(id=${tx.id})}" style="font-size:12.5px;font-weight:600;color:var(--green);text-decoration:none;">View</a>
               &nbsp;·&nbsp;
-              <a th:href="@{/v2/transactions/{id}/edit(id=${tx.id})}" style="font-size:12.5px;font-weight:600;color:var(--ink-soft);text-decoration:none;">Edit</a>
+              <a th:href="@{/v2/transactions/{id}/edit(id=${tx.id})}" style="font-size:12.5px;font-weight:600;color:var(--ink-soft);text-decoration:none;" sec:authorize="hasAnyRole('ADMIN', 'ANALYST')">Edit</a>
             </td>
           </tr>
         </tbody>

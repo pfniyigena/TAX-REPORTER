@@ -1,8 +1,13 @@
 package nika.tax.reporter.postgres.mapper.v2;
 
+import java.util.List;
+import java.util.stream.Collectors;
 
 import nika.tax.reporter.postgres.domain.v2.AppUser;
+import nika.tax.reporter.postgres.domain.v2.Customer;
 import nika.tax.reporter.postgres.dto.v2.AppUserFormV2;
+
+ 
 
 public final class AppUserMapperV2 {
 
@@ -17,10 +22,17 @@ public final class AppUserMapperV2 {
                 .fullName(entity.getFullName())
                 .role(entity.getRole())
                 .enabled(entity.getEnabled())
+                .accessibleCustomerIds(entity.getAccessibleCustomers() == null
+                        ? List.of()
+                        : entity.getAccessibleCustomers().stream().map(Customer::getId).collect(Collectors.toList()))
                 .build();
     }
 
-    /** Does not touch password — AppUserService handles hashing/leaving it unchanged. */
+    /**
+     * Does not touch password (AppUserService handles hashing/leaving it unchanged)
+     * or accessibleCustomers (needs repository lookups to resolve IDs to entities —
+     * done in AppUserService, which has repository access; this mapper doesn't).
+     */
     public static void applyToEntity(AppUserFormV2 form, AppUser entity) {
         entity.setUsername(form.getUsername() != null ? form.getUsername().trim() : null);
         entity.setFullName(blankToNull(form.getFullName()));
@@ -32,3 +44,4 @@ public final class AppUserMapperV2 {
         return (value == null || value.isBlank()) ? null : value.trim();
     }
 }
+

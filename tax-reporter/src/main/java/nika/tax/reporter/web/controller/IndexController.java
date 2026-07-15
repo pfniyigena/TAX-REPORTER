@@ -20,10 +20,10 @@ public class IndexController {
         this.taxReporterInvoiceService = taxReporterInvoiceService;
     }
 
-    @GetMapping("/")
-    public String index(Model model) {
-        return "redirect:/dashboard";
-    }
+	/*
+	 * @GetMapping("/") public String index(Model model) { return
+	 * "redirect:/dashboard"; }
+	 */
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {

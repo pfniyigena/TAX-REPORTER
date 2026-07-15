@@ -25,25 +25,28 @@
 				Transactions
 			</a> <a class="nav-item"
 				th:classappend="${active == 'invoices'} ? 'active'"
-				th:href="@{/v2/invoices}"> <span class="glyph">⇄</span> Invoices
+				th:href="@{/v2/invoices}"
+				sec:authorize="hasAnyRole('ADMIN', 'ANALYST')"> <span
+				class="glyph">⇄</span> Invoices
 			</a> <a class="nav-item"
 				th:classappend="${active == 'machines'} ? 'active'"
 				th:href="@{/v2/machines}" sec:authorize="hasRole('ADMIN')"> <span
 				class="glyph">▭</span> Terminal Machines
 			</a> <a class="nav-item"
 				th:classappend="${active == 'customers'} ? 'active'"
-				th:href="@{/v2/customers}" sec:authorize="hasRole('ADMIN')"> <span class="glyph">☺</span>
-				Customers
+				th:href="@{/v2/customers}" sec:authorize="hasRole('ADMIN')"> <span
+				class="glyph">☺</span> Customers
 			</a> <a class="nav-item"
 				th:classappend="${active == 'stampMachines'} ? 'active'"
-				th:href="@{/v2/stamp-machines}" sec:authorize="hasRole('ADMIN')"> <span class="glyph">◈</span>
-				SDC Machines
+				th:href="@{/v2/stamp-machines}" sec:authorize="hasRole('ADMIN')">
+				<span class="glyph">◈</span> SDC Machines
 			</a>
 		</div>
 		<div class="nav-section">
 			<div class="nav-label">System</div>
 			<a class="nav-item" th:classappend="${active == 'users'} ? 'active'"
-				th:href="@{/v2/users}" sec:authorize="hasRole('ADMIN')"> <span class="glyph">⚉</span> Users
+				th:href="@{/v2/users}" sec:authorize="hasRole('ADMIN')"> <span
+				class="glyph">⚉</span> Users
 			</a>
 		</div>
 	</nav>
@@ -54,9 +57,17 @@
 				th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div>
 			<div class="user-meta">
 				<div class="name" sec:authentication="name">j.uwimana</div>
-				<div class="role">Analyst</div>
+				<div class="role">
+					<span sec:authorize="hasRole('ADMIN')">Admin</span> <span
+						sec:authorize="hasRole('ANALYST')">Analyst</span> <span
+						sec:authorize="hasRole('CUSTOMER_SCOPED')">Customer-Scoped</span>
+				</div>
 			</div>
 		</div>
+		<a class="nav-item" th:classappend="${active == 'profile'} ? 'active'"
+			th:href="@{/v2/profile}" style="margin-bottom: 8px;"> <span
+			class="glyph">⚙</span> My Profile
+		</a>
 		<form class="logout-form" th:action="@{/v2/logout}" method="post">
 			<button type="submit" class="logout-link">⏻ Sign out</button>
 		</form>

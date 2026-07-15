@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -21,20 +22,24 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import nika.tax.reporter.postgres.domain.v2.AppUser;
 import nika.tax.reporter.postgres.dto.v2.AppUserFormV2;
 import nika.tax.reporter.postgres.exception.v2.DuplicateValueException;
 import nika.tax.reporter.postgres.exception.v2.InvalidPasswordException;
 import nika.tax.reporter.postgres.mapper.v2.AppUserMapperV2;
+import nika.tax.reporter.postgres.repository.v2.CustomerRepositoryV2;
 import nika.tax.reporter.postgres.service.v2.AppUserService;
 
 
 @Controller
 @RequestMapping("/v2/users")
 @RequiredArgsConstructor
+@Slf4j
 public class UserControllerV2 {
 
     private final AppUserService appUserService;
+    private final CustomerRepositoryV2 customerRepository;
 
     @GetMapping
     public String list(@RequestParam(required = false) String q,
@@ -50,6 +55,7 @@ public class UserControllerV2 {
     public String newForm(Model model) {
         addFormToModel(model, AppUserFormV2.builder().role("ROLE_ANALYST").build());
         model.addAttribute("isEdit", false);
+        model.addAttribute("customers", customerRepository.findAll(Sort.by("clientName")));
         return "v2/users/form";
     }
 
@@ -58,6 +64,7 @@ public class UserControllerV2 {
                           BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("isEdit", false);
+            model.addAttribute("customers", customerRepository.findAll(Sort.by("clientName")));
             return "v2/users/form";
         }
         try {
@@ -70,14 +77,17 @@ public class UserControllerV2 {
             bindingResult.addError(new FieldError("form", "password", e.getMessage()));
         }
         model.addAttribute("isEdit", false);
+        model.addAttribute("customers", customerRepository.findAll(Sort.by("clientName")));
         return "v2/users/form";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable UUID id, Model model) {
-        AppUser entity = appUserService.getOrThrow(id);
+    	AppUser entity = appUserService.getOrThrowWithAccessibleCustomers(id);  // was getOrThrow(id)
+    	log.info("Editing user with id {} and accessible customers {}", id, entity.getAccessibleCustomers().size());
         addFormToModel(model, AppUserMapperV2.toForm(entity));
         model.addAttribute("isEdit", true);
+        model.addAttribute("customers", customerRepository.findAll(Sort.by("clientName")));
         return "v2/users/form";
     }
 
@@ -87,6 +97,7 @@ public class UserControllerV2 {
         if (bindingResult.hasErrors()) {
             form.setId(id);
             model.addAttribute("isEdit", true);
+            model.addAttribute("customers", customerRepository.findAll(Sort.by("clientName")));
             return "v2/users/form";
         }
         try {
@@ -100,6 +111,7 @@ public class UserControllerV2 {
         }
         form.setId(id);
         model.addAttribute("isEdit", true);
+        model.addAttribute("customers", customerRepository.findAll(Sort.by("clientName")));
         return "v2/users/form";
     }
 
@@ -115,3 +127,4 @@ public class UserControllerV2 {
         model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "form", new BeanPropertyBindingResult(form, "form"));
     }
 }
+

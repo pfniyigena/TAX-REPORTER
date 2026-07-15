@@ -1,4 +1,5 @@
 package nika.tax.reporter.postgres.job;
+
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ForkJoinPool;
@@ -16,51 +17,53 @@ import nika.tax.reporter.postgres.service.v2.CardTransactionServiceV2;
 @Slf4j
 public class PostgresJob {
 
-    private static final int MATCHING_PARALLELISM = 8; // tune against Hikari pool size
+	private static final int MATCHING_PARALLELISM = 8; // tune against Hikari pool size
 
-    @Value("${matching.mode.enabled}")
-    private boolean isMatchingMode;
+	@Value("${matching.mode.enabled}")
+	private boolean isMatchingMode;
 
-    private final StampMachineRepositoryV2 stampMachineRepositoryV2;
-    private final CardTransactionServiceV2 cardTransactionServiceV2;
+	private final StampMachineRepositoryV2 stampMachineRepositoryV2;
+	private final CardTransactionServiceV2 cardTransactionServiceV2;
 
-    public PostgresJob(StampMachineRepositoryV2 stampMachineRepositoryV2,
-                        CardTransactionServiceV2 cardTransactionServiceV2) {
-        this.stampMachineRepositoryV2 = stampMachineRepositoryV2;
-        this.cardTransactionServiceV2 = cardTransactionServiceV2;
-    }
+	public PostgresJob(StampMachineRepositoryV2 stampMachineRepositoryV2,
+			CardTransactionServiceV2 cardTransactionServiceV2) {
+		this.stampMachineRepositoryV2 = stampMachineRepositoryV2;
+		this.cardTransactionServiceV2 = cardTransactionServiceV2;
+	}
 
-    @Scheduled(cron = "${matching.mode.cron.expression}")
-    void matchingCardWithInvoices() {
-        if (!isMatchingMode) {
-            log.debug("Matching mode is disabled. Skipping this run.");
-            return;
-        }
+	@Scheduled(cron = "${matching.mode.cron.expression}")
+	void matchingCardWithInvoices() {
+		var reset = cardTransactionServiceV2.resetProcessedTransactions();
+		log.info("Reset {} processed transactions to unprocessed.", reset);
+		if (!isMatchingMode) {
+			log.debug("Matching mode is disabled. Skipping this run.");
+			return;
+		}
 
-        List<String> sdcIds = stampMachineRepositoryV2.findAllEnabledSdcIds();
-        log.info("Matching run starting: {} enabled stamp machines.", sdcIds.size());
+		List<String> sdcIds = stampMachineRepositoryV2.findAllEnabledSdcIds();
+		log.info("Matching run starting: {} enabled stamp machines.", sdcIds.size());
 
-        AtomicInteger failures = new AtomicInteger();
-        ForkJoinPool pool = new ForkJoinPool(MATCHING_PARALLELISM);
-        try {
-            pool.submit(() -> sdcIds.parallelStream().forEach(sdcId -> {
-                try {
-                    cardTransactionServiceV2.matchAndProcessTransactions(sdcId);
-                } catch (Exception e) {
-                    failures.incrementAndGet();
-                    log.error("Matching failed for SDC {}", sdcId, e);
-                }
-            })).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            log.error("Matching run interrupted", e);
-        } catch (ExecutionException e) {
-            log.error("Matching run failed unexpectedly", e.getCause());
-        } finally {
-            pool.shutdown();
-        }
+		AtomicInteger failures = new AtomicInteger();
+		ForkJoinPool pool = new ForkJoinPool(MATCHING_PARALLELISM);
+		try {
+			pool.submit(() -> sdcIds.parallelStream().forEach(sdcId -> {
+				try {
+					cardTransactionServiceV2.matchAndProcessTransactions(sdcId);
+					log.info("===================Matching completed for SDC {}", sdcId);
+				} catch (Exception e) {
+					failures.incrementAndGet();
+					log.error("Matching failed for SDC {}", sdcId, e);
+				}
+			})).get();
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			log.error("Matching run interrupted", e);
+		} catch (ExecutionException e) {
+			log.error("Matching run failed unexpectedly", e.getCause());
+		} finally {
+			pool.shutdown();
+		}
 
-        log.info("Matching run complete: {} machines processed, {} failures.",
-                sdcIds.size(), failures.get());
-    }
+		log.info("Matching run complete: {} machines processed, {} failures.", sdcIds.size(), failures.get());
+	}
 }

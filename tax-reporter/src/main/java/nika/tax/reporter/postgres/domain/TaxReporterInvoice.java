@@ -1,14 +1,20 @@
 package nika.tax.reporter.postgres.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import lombok.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @ToString
@@ -58,7 +64,6 @@ public class TaxReporterInvoice extends AbstractEntity {
 	@Column(name = "processed")
 	@Builder.Default
 	private Boolean processed = Boolean.FALSE;
-	@Lob
 	@Column(name = "failure_reason",columnDefinition = "TEXT")
 	private String failureReason;
     @Transient

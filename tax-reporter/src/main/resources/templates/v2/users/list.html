@@ -58,7 +58,7 @@
               <form th:action="@{/v2/users/{id}/delete(id=${u.id})}" method="post" style="display:inline;"
                     th:unless="${u.username == #authentication.name}"
                     onsubmit="return confirm('Delete this user? This can\'t be undone.');">
-               <!--  <button type="submit" class="delete-link">Delete</button> -->
+                <button type="submit" class="delete-link">Delete</button>
               </form>
               <span th:if="${u.username == #authentication.name}" style="color:var(--ink-faint);font-size:12px;margin-left:12px;">(you)</span>
             </td>

@@ -33,11 +33,11 @@ public abstract class AbstractEntity implements Serializable {
 
 	@JsonIgnore
 	@Id
+	@GeneratedValue
 	@UuidGenerator
 	@Column(name = "id", nullable = false, unique = true, updatable = false)
-
+	@EqualsAndHashCode.Include
 	private UUID id;
-
 	/**
 	 * This field is used for auditory and logging purposes. It is populated by the
 	 * system when an entity instance is created.

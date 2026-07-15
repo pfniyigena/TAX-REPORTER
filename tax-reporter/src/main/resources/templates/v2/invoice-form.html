@@ -55,17 +55,15 @@
         <span class="sub" th:unless="${isEdit}">Record a fiscal invoice manually</span>
       </div>
     </div>
-    <a class="btn btn-ghost" th:href="@{/invoices}">← Back to ledger</a>
+    <a class="btn btn-ghost" th:href="@{/v2/invoices}">← Back to ledger</a>
   </header>
 
   <div class="form-card">
-
+    <form th:action="${isEdit} ? @{/v2/invoices/{id}/edit(id=${form.id})} : @{/v2/invoices}"
+          th:object="${form}" method="post">
     <div class="alert-error-banner" th:if="${#fields.hasErrors('*')}">
       Please correct the highlighted fields below before saving.
     </div>
-
-    <form th:action="${isEdit} ? @{/invoices/{id}/edit(id=${form.id})} : @{/invoices}"
-          th:object="${form}" method="post">
 
       <input type="hidden" th:if="${isEdit}" th:field="*{id}">
 
@@ -183,7 +181,7 @@
       </div>
 
       <div class="form-actions">
-        <a class="btn btn-ghost" th:href="${isEdit} ? @{/invoices/{id}(id=${form.id})} : @{/invoices}">Cancel</a>
+        <a class="btn btn-ghost" th:href="${isEdit} ? @{/v2/invoices/{id}(id=${form.id})} : @{/v2/invoices}">Cancel</a>
         <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Save changes' : 'Create invoice'">Create invoice</button>
       </div>
     </form>

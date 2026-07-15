@@ -10,4 +10,8 @@ public class AuthControllerV2 {
     public String login() {
         return "v2/login";
     }
+    @GetMapping("/v2/access-denied")
+    public String accessDenied() {
+        return "v2/access-denied";
+    }
 }

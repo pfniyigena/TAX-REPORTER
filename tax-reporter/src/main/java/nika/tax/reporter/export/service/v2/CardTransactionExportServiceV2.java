@@ -37,7 +37,7 @@ import nika.tax.reporter.postgres.spec.v2.CardTransactionSpecificationsV2;
 
 @Service
 @RequiredArgsConstructor
-public class CardTransactionExportServiceV2<CardTransactionRepository> {
+public class CardTransactionExportServiceV2  {
 
     /** Excel is streamed page-by-page so exporting the full filtered set doesn't blow up memory. */
     private static final int EXCEL_BATCH_SIZE = 1000;

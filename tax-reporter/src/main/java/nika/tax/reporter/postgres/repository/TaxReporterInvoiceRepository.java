@@ -32,14 +32,16 @@ public interface TaxReporterInvoiceRepository extends JpaRepository<TaxReporterI
 
 	long countBySdcId(String sdcId);
 
-	List<TaxReporterInvoice> findBySdcIdAndPaymentMode(String sdcId,String paymentMode);
-	List<TaxReporterInvoice> findBySdcIdAndPaymentModeContainingIgnoreCase(String sdcId,String paymentMode);
-	List<TaxReporterInvoice> findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessed(String sdcId,String paymentMode,Boolean processed);
-	List<TaxReporterInvoice> findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessedOrderByStampDateAsc(String sdcId,String paymentMode,Boolean processed);
+	List<TaxReporterInvoice> findBySdcIdAndPaymentMode(String sdcId, String paymentMode);
 
+	List<TaxReporterInvoice> findBySdcIdAndPaymentModeContainingIgnoreCase(String sdcId, String paymentMode);
 
-	
-	
-	
+	List<TaxReporterInvoice> findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessed(String sdcId, String paymentMode,
+			Boolean processed);
+
+	List<TaxReporterInvoice> findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessedOrderByStampDateAsc(String sdcId,
+			String paymentMode, Boolean processed);
+
+	List<TaxReporterInvoice> findBySdcIdAndProcessedOrderByStampDateAsc(String sdcId,Boolean processed);
 
 }

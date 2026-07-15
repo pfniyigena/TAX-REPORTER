@@ -82,36 +82,6 @@ public class CardTransactionServiceV2 {
 		}
 	}
 
-	public void matchAndProcessTransactionsStep2(String sdcId) {
-
-		var unprocessedTransactions = cardTransactionRepository
-				.getBySdcIdAndProcessedOrderByDateTimeTransactionAsc(sdcId, Boolean.FALSE);
-		for (CardTransaction transaction : unprocessedTransactions) {
-			String stampData = processTransactionStep2(transaction);
-			if (stampData != null) {
-				transaction.setStampData(stampData);
-				transaction.setSuccess(Boolean.TRUE);
-			}
-			transaction.setProcessed(true);
-			cardTransactionRepository.save(transaction);
-		}
-	}
-
-	public void matchAndProcessTransactionsStep3(String sdcId) {
-
-		var unprocessedTransactions = cardTransactionRepository
-				.getBySdcIdAndProcessedOrderByDateTimeTransactionAsc(sdcId, Boolean.FALSE);
-		for (CardTransaction transaction : unprocessedTransactions) {
-			String stampData = processTransactionStep3(transaction);
-			if (stampData != null) {
-				transaction.setStampData(stampData);
-				transaction.setSuccess(Boolean.TRUE);
-			}
-			transaction.setProcessed(true);
-			cardTransactionRepository.save(transaction);
-		}
-	}
-
 	private String processTransaction(CardTransaction transaction) {
 		var matchingInvoices = taxReporterInvoiceRepository
 				.findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessedOrderByStampDateAsc(transaction.getSdcId(),
@@ -120,90 +90,41 @@ public class CardTransactionServiceV2 {
 			LocalDateTime transactionDate = transaction.getDateTimeTransaction();
 			LocalDateTime invoiceDate = invoice.getStampDate();
 			BigDecimal transactionAmount = transaction.getTotalAmount();
+			BigDecimal transactionAmount2 = transaction.getQuantity().multiply(transaction.getUnitPrice());
 			BigDecimal invoiceAmount = invoice.getPaidAmount();
-
-			if (transactionDate.toLocalDate().equals(invoiceDate.toLocalDate())
-					&& transactionAmount.compareTo(invoiceAmount) == 0) {
-				log.info("Matched transaction {} with invoice {} bAased on amount and date", transaction.getId(),
-						invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			} else if (transactionAmount.compareTo(invoiceAmount) == 0) {
-				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
-						invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			}
-
-			else if (transactionAmount.toBigInteger().compareTo(invoiceAmount.toBigInteger()) == 0) {
-				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
-						invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			}
-			else if (transactionAmount.setScale(0, RoundingMode.DOWN).compareTo(invoiceAmount.setScale(0, RoundingMode.DOWN)) == 0) {
-				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
-						invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			}
-			else if (transactionAmount.setScale(0, RoundingMode.HALF_UP).compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0) {
-				log.info("Matched transaction {} with invoice {} based on amount only", transaction.getId(),
-						invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			}
-			else {
-				log.info("No match for transaction {} with invoice {}", transaction.getId(), invoice.getId());
-
-			}
-
-		}
-		return null;
-	}
-
-	public String processTransactionStep2(CardTransaction transaction) {
-		var matchingInvoices = taxReporterInvoiceRepository
-				.findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessedOrderByStampDateAsc(transaction.getSdcId(),
-						"CARD", Boolean.FALSE);
-		for (TaxReporterInvoice invoice : matchingInvoices) {
-			BigDecimal transactionAmount = transaction.getTotalAmount();
-			BigDecimal invoiceAmount = invoice.getPaidAmount();
-
-			if (transactionAmount.compareTo(invoiceAmount) == 0) {
-				log.info("Matched transaction {} with invoice {}", transaction.getId(), invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			} else {
-				log.info("No match for transaction {} with invoice {}", transaction.getId(), invoice.getId());
-
-			}
-
-		}
-		return null;
-	}
-
-	private String processTransactionStep3(CardTransaction transaction) {
-		var matchingInvoices = taxReporterInvoiceRepository
-				.findBySdcIdAndPaymentModeContainingIgnoreCaseAndProcessedOrderByStampDateAsc(transaction.getSdcId(),
-						"CARD", Boolean.FALSE);
-		for (TaxReporterInvoice invoice : matchingInvoices) {
-			LocalDateTime transactionDate = transaction.getDateTimeTransaction();
-			LocalDateTime invoiceDate = invoice.getStampDate();
 
 			if (transactionDate.toLocalDate().equals(invoiceDate.toLocalDate())) {
-				log.info("Matched transaction {} with invoice {}", transaction.getId(), invoice.getId());
-				invoice.setProcessed(Boolean.TRUE);
-				taxReporterInvoiceRepository.save(invoice);
-				return invoice.getStampData();
-			} else {
-				log.info("No match for transaction {} with invoice {}", transaction.getId(), invoice.getId());
+
+				if ((transactionAmount.compareTo(invoiceAmount) == 0)
+						|| (transactionAmount2.compareTo(invoiceAmount) == 0)
+						|| (transactionAmount.toBigInteger().compareTo(invoiceAmount.toBigInteger()) == 0)
+						|| (transactionAmount2.toBigInteger().compareTo(invoiceAmount.toBigInteger()) == 0)
+						|| (transactionAmount.setScale(0, RoundingMode.DOWN)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.DOWN)) == 0)
+						|| (transactionAmount2.setScale(0, RoundingMode.DOWN)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.DOWN)) == 0)
+						|| (transactionAmount.setScale(0, RoundingMode.HALF_UP)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0)
+						|| (transactionAmount2.setScale(0, RoundingMode.HALF_UP)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0)
+						|| isWithinMagnitude(transactionAmount, invoiceAmount)
+						) {
+					log.info(
+							"Matched transaction {} with invoice {} on transaction amount:{} on date:{} based on amount and date",
+							transaction.getId(), invoice.getId(), transaction.getTotalAmount(),
+							transaction.getDateTimeTransaction());
+					invoice.setProcessed(Boolean.TRUE);
+					taxReporterInvoiceRepository.save(invoice);
+					return invoice.getStampData();
+				}
+
+			}
+
+			else {
+				log.info(
+						"No match for transaction {} with invoice {} on transaction amount:{} on date:{} of SDC ID:{}, Station:{}Go to processTransactionAny for further matching",
+						transaction.getId(), invoice.getId(), transaction.getTotalAmount(),
+						transaction.getDateTimeTransaction(),transaction.getSdcId(),transaction.getPosName());
 
 			}
 
@@ -211,41 +132,23 @@ public class CardTransactionServiceV2 {
 		return null;
 	}
 
-	public String processTransactionV2(CardTransaction transaction) {
-		String result = null;
-		var matchingInvoices = taxReporterInvoiceRepository
-				.findBySdcIdAndPaymentModeContainingIgnoreCase(transaction.getSdcId(), "CARD");
-		for (TaxReporterInvoice invoice : matchingInvoices) {
-			LocalDateTime transactionDate = transaction.getDateTimeTransaction();
-			LocalDateTime invoiceDate = invoice.getStampDate();
-			BigDecimal transactionAmount = transaction.getTotalAmount();
-			BigDecimal invoiceAmount = invoice.getPaidAmount();
-			boolean dateMatches = transactionDate.toLocalDate().equals(invoiceDate.toLocalDate());
-			boolean amountMatches = transactionAmount.compareTo(invoiceAmount) == 0;
+	
 
-			log.debug("Date match: {}, Transaction date: {}, Invoice date: {}", dateMatches,
-					transactionDate.toLocalDate(), invoiceDate.toLocalDate());
+	public int resetProcessedTransactions() {
 
-			log.debug("Amount match: {}, Transaction amount: {}, Invoice amount: {}", amountMatches, transactionAmount,
-					invoiceAmount);
-			String dateLog = String.format("Date match: %s, Transaction date: %s, Invoice date: %s", dateMatches,
-					transactionDate.toLocalDate(), invoiceDate.toLocalDate());
+		return cardTransactionRepository.resetProcessedTransactions();
+	}
+	
+	private boolean isWithinMagnitude(BigDecimal a, BigDecimal b) {
+	    BigDecimal difference = a.subtract(b).abs();
+	    BigDecimal smaller = a.min(b).abs();
 
-			String amountLog = String.format("Amount match: %s, Transaction amount: %s, Invoice amount: %s",
-					amountMatches, transactionAmount, invoiceAmount);
+	    int differenceDigits = difference.stripTrailingZeros().precision()
+	            - difference.stripTrailingZeros().scale();
 
-			if (dateMatches && amountMatches) {
-				log.info("Matched transaction {} with invoice {}", transaction.getId(), invoice.getId());
+	    int smallerDigits = smaller.stripTrailingZeros().precision()
+	            - smaller.stripTrailingZeros().scale();
 
-				result = invoice.getStampData();
-
-			} else {
-				log.info("No match for transaction {} with invoice {}", transaction.getId(), invoice.getId());
-				invoice.setFailureReason(dateLog + "|" + amountLog);
-			}
-			invoice.setProcessed(Boolean.TRUE);
-			taxReporterInvoiceRepository.save(invoice);
-		}
-		return result;
+	    return differenceDigits < smallerDigits;
 	}
 }

@@ -57,7 +57,7 @@
         <span class="sub">Record #<span th:text="${inv.id}">1024</span></span>
       </div>
     </div>
-    <a class="btn btn-ghost" th:href="@{/invoices}">← Back to ledger</a>
+    <a class="btn btn-ghost" th:href="@{/v2/invoices}">← Back to ledger</a>
   </header>
 
   <div class="flash-banner" th:if="${flashMessage}" th:text="${flashMessage}">Invoice updated.</div>
@@ -184,8 +184,8 @@
     </div>
 
     <div class="detail-actions">
-      <a class="btn btn-ghost" th:href="@{/invoices}">Back to ledger</a>
-      <a class="btn btn-primary" th:href="@{/invoices/{id}/edit(id=${inv.id})}">Edit invoice</a>
+      <a class="btn btn-ghost" th:href="@{/v2/invoices}">Back to ledger</a>
+      <a class="btn btn-primary" th:href="@{/v2/invoices/{id}/edit(id=${inv.id})}">Edit invoice</a>
     </div>
   </div>
 
