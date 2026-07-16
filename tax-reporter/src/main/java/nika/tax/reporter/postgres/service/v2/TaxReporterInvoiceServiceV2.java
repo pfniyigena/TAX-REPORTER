@@ -20,6 +20,7 @@ import nika.tax.reporter.postgres.mapper.v2.TaxReporterInvoiceMapperV2;
 import nika.tax.reporter.postgres.repository.v2.TaxReporterInvoiceRepositoryV2;
 import nika.tax.reporter.postgres.spec.v2.TaxReporterInvoiceSpecificationsV2;
 
+
 @Service
 @RequiredArgsConstructor
 public class TaxReporterInvoiceServiceV2 {

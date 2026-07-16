@@ -47,7 +47,7 @@ public class SecurityConfig {
 						// CardTransactionController/ExportJobController — not at this URL-pattern
 						// level,
 						// since the restriction is row-level (which customers), not screen-level.
-						.requestMatchers("/", "/v2/transactions/**", "/v2/exports/**")
+						.requestMatchers("/", "/v2/transactions/**", "/v2/exports/**","/v2/profile/**")
 						.hasAnyRole("ADMIN", "ANALYST", "CUSTOMER_SCOPED")
 						// Everything else (Machines, Customers, Stamp Machines, Users, Reports,
 						// Maintenance,

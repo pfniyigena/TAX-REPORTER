@@ -14,7 +14,7 @@ public final class TaxReporterInvoiceSpecificationsV2 {
     }
 
     public static Specification<TaxReporterInvoice> build(TaxReporterInvoiceFilterV2 filter) {
-        Specification<TaxReporterInvoice> spec = Specification.allOf();
+        Specification<TaxReporterInvoice> spec =  Specification.allOf();
 
         if (filter == null) {
             return spec;
@@ -35,13 +35,6 @@ public final class TaxReporterInvoiceSpecificationsV2 {
                     cb.like(cb.function("str", String.class, root.get("receiptNumber")), like)));
         }
 
-        // NOTE: this compares failureReason directly against "" — that's only safe once
-        // @Lob is removed from TaxReporterInvoice.failureReason (see entity). @Lob made
-        // Hibernate treat this text column as a PostgreSQL Large Object (OID reference),
-        // which caused both the original "text = bigint" parameter-binding error AND a
-        // follow-up "lo_get(text) does not exist" error when a length()-based workaround
-        // was tried instead of fixing the actual mismatch. PostgreSQL's `text` type has
-        // no length cap, so @Lob was never needed on this field in the first place.
         if (StringUtils.hasText(filter.getStatus())) {
             switch (filter.getStatus().toUpperCase()) {
                 case "FAILED" -> spec = spec.and((root, query, cb) ->
@@ -74,6 +67,11 @@ public final class TaxReporterInvoiceSpecificationsV2 {
 
         if (filter.getMaxAmount() != null) {
             spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("totalAmount"), filter.getMaxAmount()));
+        }
+
+        if (StringUtils.hasText(filter.getPlateNumber())) {
+            String like = "%" + filter.getPlateNumber().trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.like(cb.lower(cb.coalesce(root.get("plateNumber"), "")), like));
         }
 
         return spec;

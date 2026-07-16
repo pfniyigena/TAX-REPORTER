@@ -15,4 +15,5 @@ public class TaxReporterInvoiceFilterV2 {
     private LocalDate dateTo;
     private BigDecimal minAmount;
     private BigDecimal maxAmount;
+    private String plateNumber;
 }

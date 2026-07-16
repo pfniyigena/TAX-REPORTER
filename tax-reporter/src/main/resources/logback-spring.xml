@@ -1,66 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <configuration>
 
-    <!-- Log directory -->
-    <property name="LOG_HOME" value="logs"/>
+	<property name="LOG_HOME" value="logs" />
 
-    <!-- ===================== -->
-    <!-- CONSOLE LOGS          -->
-    <!-- ===================== -->
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
-            <pattern>
-                %d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n
-            </pattern>
-        </encoder>
-    </appender>
+	<appender name="CONSOLE"
+		class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} -
+				%msg%n</pattern>
+		</encoder>
+	</appender>
 
-    <!-- ===================== -->
-    <!-- FILE LOGS (ROLLING)   -->
-    <!-- ===================== -->
-    <appender name="FILE"
-              class="ch.qos.logback.core.rolling.RollingFileAppender">
 
-        <file>${LOG_HOME}/application.log</file>
+	<appender name="FILE"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
 
-        <encoder>
-            <pattern>
-                %d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n
-            </pattern>
-        </encoder>
+		<file>${LOG_HOME}/application.log</file>
 
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+		<encoder>
+			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} -
+				%msg%n</pattern>
+		</encoder>
 
-            <!-- archived logs -->
-            <fileNamePattern>
-                ${LOG_HOME}/archive/application.%d{yyyy-MM-dd}.%i.log.gz
-            </fileNamePattern>
 
-            <!-- max file size -->
-            <maxFileSize>50MB</maxFileSize>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
 
-            <!-- keep logs for 30 days -->
-            <maxHistory>30</maxHistory>
+			<fileNamePattern>
+				${LOG_HOME}/archive/application.%d{yyyy-MM-dd}.%i.log.gz
+			</fileNamePattern>
 
-            <!-- total size limit -->
-            <totalSizeCap>2GB</totalSizeCap>
+			<!-- Compress after 50MB -->
+			<maxFileSize>50MB</maxFileSize>
 
-        </rollingPolicy>
+			<!-- Keep archive total size <= 100MB -->
+			<totalSizeCap>100MB</totalSizeCap>
 
-    </appender>
+			<!-- Optional -->
+			<maxHistory>30</maxHistory>
 
-    <!-- ===================== -->
-    <!-- ROOT LOGGER           -->
-    <!-- ===================== -->
-    <root level="INFO">
+			<!-- Cleanup on application startup -->
+			<cleanHistoryOnStart>true</cleanHistoryOnStart>
 
-        <!-- console output -->
-        <appender-ref ref="CONSOLE"/>
+		</rollingPolicy>
 
-        <!-- file output -->
-        <appender-ref ref="FILE"/>
+	</appender>
 
-    </root>
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE" />
+		<appender-ref ref="FILE" />
+	</root>
 
 </configuration>

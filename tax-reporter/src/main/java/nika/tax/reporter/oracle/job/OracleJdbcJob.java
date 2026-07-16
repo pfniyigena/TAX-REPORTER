@@ -60,7 +60,9 @@ public class OracleJdbcJob {
 		} catch (Exception e) {
 			log.error("Error reading card transactions from Oracle database", e);
 		}
-		log.info("=======END IF READING CARD TRANSACTION FROM ORACLE DATABASE BETWEEN {} AND {}", start, end);
+		log.info(
+				"=======END IF READING CARD TRANSACTION FROM ORACLE DATABASE BETWEEN {} AND {} FOR CARD TRANSACTIONS:{} ",
+				start, end, transactions.size());
 
 	}
 

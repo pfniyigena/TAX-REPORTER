@@ -50,7 +50,7 @@
   /* ---------- Table ---------- */
   .ledger-wrap{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
   .ledger-scroll{overflow-x:auto;max-height:68vh;overflow-y:auto;}
-  table{width:100%;border-collapse:collapse;min-width:1180px;}
+  table{width:100%;border-collapse:collapse;min-width:1320px;}
   thead th{
     position:sticky;top:0;z-index:2;background:var(--ink);color:#EFEDE6;
     text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;
@@ -120,7 +120,7 @@
 
   <header class="topbar">
     <div style="display:flex;align-items:baseline;gap:12px;">
-      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle menu">☰</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
       <div>
         <h1>Invoice Ledger</h1>
         <span class="sub">Fiscal invoices — RRA/EBM stamping records</span>
@@ -131,7 +131,7 @@
         <div>SOURCE: TAX_REPORTER_INVOICE</div>
         <div th:text="'AS OF ' + ${#temporals.format(#temporals.createNow(), 'dd MMM yyyy, HH:mm')}">AS OF 04 JUL 2026, 09:12</div>
       </div>
-      <!-- <a class="btn btn-primary" th:href="@{/v2/invoices/new}" style="font-family:'Inter',sans-serif;">+ New Invoice</a> -->
+      <!-- <a class="btn btn-primary" th:href="@{/invoices/new}" style="font-family:'Inter',sans-serif;">+ New Invoice</a> -->
     </div>
   </header>
 
@@ -170,6 +170,10 @@
         <label for="maxAmount">Max amount</label>
         <input type="number" step="0.01" id="maxAmount" name="maxAmount" placeholder="No limit" th:value="${filter.maxAmount}">
       </div>
+      <div class="field">
+        <label for="plateNumber">Plate number</label>
+        <input type="text" id="plateNumber" name="plateNumber" class="mono" placeholder="e.g. RAD 221 B" th:value="${filter.plateNumber}">
+      </div>
       <div class="filters-actions">
         <button type="submit" class="btn btn-primary">Apply filters</button>
         <a class="btn btn-ghost" th:href="@{/v2/invoices}">Reset</a>
@@ -179,19 +183,23 @@
     <div class="active-filters" th:if="${hasActiveFilters}">
       <span class="chip" th:if="${filter.q != null and !filter.q.isBlank()}">
         search: <span th:text="${filter.q}">KAMANA</span>
-        <a th:href="@{/v2/invoices(status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo})}">&times;</a>
+        <a th:href="@{/v2/invoices(status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},plateNumber=${filter.plateNumber})}">&times;</a>
       </span>
       <span class="chip" th:if="${filter.status != null and !filter.status.isBlank()}">
         status: <span th:text="${filter.status}">PROCESSED</span>
-        <a th:href="@{/v2/invoices(q=${filter.q},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo})}">&times;</a>
+        <a th:href="@{/v2/invoices(q=${filter.q},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},plateNumber=${filter.plateNumber})}">&times;</a>
       </span>
       <span class="chip" th:if="${filter.dateFrom != null or filter.dateTo != null}">
         date: <span th:text="${(filter.dateFrom != null ? filter.dateFrom : '…') + ' → ' + (filter.dateTo != null ? filter.dateTo : '…')}">01/06/2026 → 04/07/2026</span>
-        <a th:href="@{/v2/invoices(q=${filter.q},status=${filter.status})}">&times;</a>
+        <a th:href="@{/v2/invoices(q=${filter.q},status=${filter.status},plateNumber=${filter.plateNumber})}">&times;</a>
       </span>
       <span class="chip" th:if="${filter.minAmount != null or filter.maxAmount != null}">
         amount: <span th:text="${(filter.minAmount != null ? filter.minAmount : '0') + ' – ' + (filter.maxAmount != null ? filter.maxAmount : '∞')}">0 – ∞</span>
-        <a th:href="@{/v2/invoices(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo})}">&times;</a>
+        <a th:href="@{/v2/invoices(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},plateNumber=${filter.plateNumber})}">&times;</a>
+      </span>
+      <span class="chip" th:if="${filter.plateNumber != null and !filter.plateNumber.isBlank()}">
+        plate: <span th:text="${filter.plateNumber}">RAD 221 B</span>
+        <a th:href="@{/v2/invoices(q=${filter.q},status=${filter.status},dateFrom=${filter.dateFrom},dateTo=${filter.dateTo},minAmount=${filter.minAmount},maxAmount=${filter.maxAmount})}">&times;</a>
       </span>
     </div>
   </form>
@@ -204,17 +212,16 @@
     </div>
     <div class="page-size">
       <label for="sizeSelect">Rows per page</label>
-      <select id="sizeSelect" onchange="changeSize(this.value)">
+      <select id="sizeSelect">
         <option value="25"  th:selected="${invoices.size == 25}">25</option>
         <option value="50"  th:selected="${invoices.size == 50}">50</option>
         <option value="100" th:selected="${invoices.size == 100}">100</option>
         <option value="250" th:selected="${invoices.size == 250}">250</option>
       </select>
       <span style="width:1px;height:20px;background:var(--line-strong);display:inline-block;margin:0 4px;"></span>
-      <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px;" onclick="startExport('xlsx', this)">⇩ Excel</button>
-      <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px;"
-              title="PDF export is capped at 5,000 rows — use Excel for the full filtered set"
-              onclick="startExport('pdf', this)">⇩ PDF</button>
+      <button type="button" class="btn btn-ghost export-btn" data-format="xlsx" style="padding:6px 12px;font-size:12.5px;">⇩ Excel</button>
+      <button type="button" class="btn btn-ghost export-btn" data-format="pdf" style="padding:6px 12px;font-size:12.5px;"
+              title="PDF export is capped at 5,000 rows — use Excel for the full filtered set">⇩ PDF</button>
       <span id="exportStatus" class="mono" style="font-size:12px;color:var(--ink-soft);"></span>
     </div>
   </div>
@@ -226,7 +233,7 @@
         <thead>
           <tr>
             <th>
-              <a th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort='stampDate,' + (${sortProperty == 'stampDate' and sortDirection == 'asc'} ? 'desc' : 'asc'))}">
+              <a th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort='stampDate,' + (${sortProperty == 'stampDate' and sortDirection == 'asc'} ? 'desc' : 'asc'))}">
                 Stamp Date
                 <span class="sort-arrow" th:if="${sortProperty == 'stampDate' and sortDirection == 'asc'}">▲</span>
                 <span class="sort-arrow" th:if="${sortProperty == 'stampDate' and sortDirection == 'desc'}">▼</span>
@@ -235,8 +242,9 @@
             <th>Registered / Client</th>
             <th>Receipt #</th>
             <th>SDC / Stamp</th>
+            <th>Plate Number</th>
             <th class="num">
-              <a th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort='totalAmount,' + (${sortProperty == 'totalAmount' and sortDirection == 'asc'} ? 'desc' : 'asc'))}">
+              <a th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort='totalAmount,' + (${sortProperty == 'totalAmount' and sortDirection == 'asc'} ? 'desc' : 'asc'))}">
                 Amount
                 <span class="sort-arrow" th:if="${sortProperty == 'totalAmount' and sortDirection == 'asc'}">▲</span>
                 <span class="sort-arrow" th:if="${sortProperty == 'totalAmount' and sortDirection == 'desc'}">▼</span>
@@ -259,6 +267,7 @@
               <div class="mono" th:text="${inv.sdcId ?: '—'}">SDC00012345</div>
               <div class="desc-secondary mono" th:text="${inv.stampNumber ?: (inv.stampData ?: '—')}">00123/45678</div>
             </td>
+            <td class="mono" th:text="${inv.plateNumber ?: '—'}">RAD 221 B</td>
             <td class="num amount" th:text="${inv.totalAmount != null} ? ${#numbers.formatDecimal(inv.totalAmount, 1, 'COMMA', 2, 'POINT')} : '—'">
               12,450.00
             </td>
@@ -278,7 +287,7 @@
 
         <tbody th:if="${invoices.numberOfElements == 0}">
           <tr>
-            <td colspan="8">
+            <td colspan="9">
               <div class="empty-state">
                 <div class="glyph">— · —</div>
                 <strong>No invoices match these filters</strong>
@@ -290,7 +299,7 @@
 
         <tfoot th:if="${invoices.numberOfElements > 0}">
           <tr>
-            <td colspan="4" class="label">Page subtotal (this page only)</td>
+            <td colspan="5" class="label">Page subtotal (this page only)</td>
             <td class="num" th:text="${#numbers.formatDecimal(pageSubtotal, 1, 'COMMA', 2, 'POINT')}">184,220.50</td>
             <td colspan="3"></td>
           </tr>
@@ -303,31 +312,32 @@
   <div class="pagination" th:if="${invoices.totalPages > 0}">
     <div class="pages">
       <a class="page-link" th:classappend="${invoices.first} ? 'disabled'"
-         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort=${param.sort},page=0)}">«</a>
+         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort=${param.sort},page=0)}">«</a>
       <a class="page-link" th:classappend="${invoices.first} ? 'disabled'"
-         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort=${param.sort},page=${invoices.number - 1})}">‹</a>
+         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort=${param.sort},page=${invoices.number - 1})}">‹</a>
 
       <span th:each="p : ${#numbers.sequence(
                 T(java.lang.Math).max(0, invoices.number - 2),
                 T(java.lang.Math).min(invoices.totalPages - 1, invoices.number + 2))}">
         <a class="page-link" th:classappend="${p == invoices.number} ? 'current'"
-           th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort=${param.sort},page=${p})}"
+           th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort=${param.sort},page=${p})}"
            th:text="${p + 1}">1</a>
       </span>
 
       <a class="page-link" th:classappend="${invoices.last} ? 'disabled'"
-         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort=${param.sort},page=${invoices.number + 1})}">›</a>
+         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort=${param.sort},page=${invoices.number + 1})}">›</a>
       <a class="page-link" th:classappend="${invoices.last} ? 'disabled'"
-         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},size=${invoices.size},sort=${param.sort},page=${invoices.totalPages - 1})}">»</a>
+         th:href="@{/v2/invoices(q=${param.q},status=${param.status},dateFrom=${param.dateFrom},dateTo=${param.dateTo},minAmount=${param.minAmount},maxAmount=${param.maxAmount},plateNumber=${param.plateNumber},size=${invoices.size},sort=${param.sort},page=${invoices.totalPages - 1})}">»</a>
     </div>
 
-    <form class="jump" th:action="@{/v2/invoices}" method="get" onsubmit="return jumpToPage(event)">
+    <form class="jump" th:action="@{/v2/invoices}" method="get">
       <input type="hidden" name="q" th:value="${param.q}">
       <input type="hidden" name="status" th:value="${param.status}">
       <input type="hidden" name="dateFrom" th:if="${filter.dateFrom != null}" th:value="${param.dateFrom}">
       <input type="hidden" name="dateTo" th:if="${filter.dateTo != null}" th:value="${param.dateTo}">
       <input type="hidden" name="minAmount" th:if="${filter.minAmount != null}" th:value="${param.minAmount}">
       <input type="hidden" name="maxAmount" th:if="${filter.maxAmount != null}" th:value="${param.maxAmount}">
+      <input type="hidden" name="plateNumber" th:value="${param.plateNumber}">
       <input type="hidden" name="size" th:value="${invoices.size}">
       <input type="hidden" name="sort" th:value="${param.sort}">
       Page
@@ -347,6 +357,33 @@
   const CSRF_TOKEN = document.querySelector('meta[name="_csrf"]')?.content;
   const CSRF_HEADER = document.querySelector('meta[name="_csrf_header"]')?.content;
 
+  // Delegated wiring — no inline onclick/onchange/onsubmit — so this page keeps
+  // working regardless of any Content-Security-Policy the app might set. See
+  // the note in transactions.html for the incident that made this the required
+  // pattern for every interactive control in this app.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.menu-toggle')) {
+      document.getElementById('sidebar').classList.toggle('open');
+      return;
+    }
+    const exportBtn = e.target.closest('.export-btn');
+    if (exportBtn) {
+      startExport(exportBtn.dataset.format, exportBtn);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'sizeSelect') {
+      changeSize(e.target.value);
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.matches('.jump')) {
+      jumpToPage(e);
+    }
+  });
+
   function cleanFilterParams(){
     const form = document.getElementById('filterForm');
     const params = new URLSearchParams(new FormData(form));
@@ -362,15 +399,14 @@
     const params = cleanFilterParams();
     params.set('size', size);
     params.set('page', 0);
-    window.location.href = CTX + 'invoices?' + params.toString();
+    window.location.href = CTX + 'v2/invoices?' + params.toString();
   }
 
   function jumpToPage(e){
     const input = e.target.querySelector('input[name="page"]');
     const val = parseInt(input.value, 10);
-    if (!val || val < 1){ e.preventDefault(); return false; }
+    if (!val || val < 1){ e.preventDefault(); return; }
     input.value = val - 1;
-    return true;
   }
 
   function setExportStatus(text){

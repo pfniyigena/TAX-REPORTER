@@ -19,6 +19,7 @@ import lombok.NoArgsConstructor;
 public class TaxReporterInvoiceFormV2 {
 
     private UUID id;
+
     private String registeredName;
     private String registeredTin;
     private String sdcId;
@@ -26,6 +27,7 @@ public class TaxReporterInvoiceFormV2 {
     private String clientName;
     private String clientPhone;
     private Long receiptNumber;
+
     @NotNull(message = "Stamp date is required")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime stampDate;

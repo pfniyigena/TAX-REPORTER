@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
+
 import nika.tax.reporter.postgres.domain.TaxReporterInvoice;
 import nika.tax.reporter.postgres.dto.v2.TaxReporterInvoiceFormV2;
 import nika.tax.reporter.postgres.exception.v2.DuplicateValueException;
@@ -32,10 +33,11 @@ import nika.tax.reporter.postgres.mapper.v2.TaxReporterInvoiceMapperV2;
 import nika.tax.reporter.postgres.service.v2.TaxReporterInvoiceServiceV2;
 
 
+
 @Controller
 @RequestMapping("/v2/invoices")
 @RequiredArgsConstructor
-public class InvoiceController {
+public class InvoiceControllerV2 {
 
     private final TaxReporterInvoiceServiceV2 invoiceService;
 
@@ -47,10 +49,11 @@ public class InvoiceController {
             @RequestParam Optional<LocalDate> dateTo,
             @RequestParam Optional<BigDecimal> minAmount,
             @RequestParam Optional<BigDecimal> maxAmount,
+            @RequestParam Optional<String> plateNumber,
             @PageableDefault(size = 50, sort = "stampDate", direction = Sort.Direction.DESC) Pageable pageable,
             Model model) {
 
-        TaxReporterInvoiceFilterV2 filter = buildFilter(q, status, dateFrom, dateTo, minAmount, maxAmount);
+        TaxReporterInvoiceFilterV2 filter = buildFilter(q, status, dateFrom, dateTo, minAmount, maxAmount, plateNumber);
 
         Page<TaxReporterInvoice> invoices = invoiceService.search(filter, pageable);
 
@@ -59,7 +62,8 @@ public class InvoiceController {
                 || filter.getDateFrom() != null
                 || filter.getDateTo() != null
                 || filter.getMinAmount() != null
-                || filter.getMaxAmount() != null;
+                || filter.getMaxAmount() != null
+                || filter.getPlateNumber() != null && !filter.getPlateNumber().isBlank();
 
         String sortProperty = pageable.getSort().stream()
                 .findFirst().map(Sort.Order::getProperty).orElse("stampDate");
@@ -148,7 +152,8 @@ public class InvoiceController {
     private TaxReporterInvoiceFilterV2 buildFilter(
             Optional<String> q, Optional<String> status,
             Optional<LocalDate> dateFrom, Optional<LocalDate> dateTo,
-            Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
+            Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount,
+            Optional<String> plateNumber) {
         return TaxReporterInvoiceFilterV2.builder()
                 .q(q.orElse(null))
                 .status(status.orElse(null))
@@ -156,6 +161,7 @@ public class InvoiceController {
                 .dateTo(dateTo.orElse(null))
                 .minAmount(minAmount.orElse(null))
                 .maxAmount(maxAmount.orElse(null))
+                .plateNumber(plateNumber.orElse(null))
                 .build();
     }
 }
