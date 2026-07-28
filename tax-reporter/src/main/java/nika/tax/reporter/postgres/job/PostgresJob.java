@@ -10,8 +10,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
+import nika.tax.reporter.postgres.repository.v2.CustomerRepositoryV2;
 import nika.tax.reporter.postgres.repository.v2.StampMachineRepositoryV2;
 import nika.tax.reporter.postgres.service.v2.CardTransactionServiceV2;
+import nika.tax.reporter.postgres.service.v2.CustomerDepositServiceV2;
 
 @Component
 @Slf4j
@@ -23,11 +25,15 @@ public class PostgresJob {
 	private boolean isMatchingMode;
 	private final StampMachineRepositoryV2 stampMachineRepositoryV2;
 	private final CardTransactionServiceV2 cardTransactionServiceV2;
+	private final CustomerRepositoryV2 customerRepositoryV2;
+	private final CustomerDepositServiceV2 customerDepositServiceV2;
 
 	public PostgresJob(StampMachineRepositoryV2 stampMachineRepositoryV2,
-			CardTransactionServiceV2 cardTransactionServiceV2) {
+			CardTransactionServiceV2 cardTransactionServiceV2, CustomerRepositoryV2 customerRepositoryV2, CustomerDepositServiceV2 customerDepositServiceV2) {
 		this.stampMachineRepositoryV2 = stampMachineRepositoryV2;
 		this.cardTransactionServiceV2 = cardTransactionServiceV2;
+		this.customerRepositoryV2 = customerRepositoryV2;
+		this.customerDepositServiceV2 = customerDepositServiceV2;
 	}
 
 	@Scheduled(cron = "${matching.mode.cron.expression}")
@@ -65,4 +71,6 @@ public class PostgresJob {
 
 		log.info("Matching run complete: {} machines processed, {} failures.", sdcIds.size(), failures.get());
 	}
+
+	
 }

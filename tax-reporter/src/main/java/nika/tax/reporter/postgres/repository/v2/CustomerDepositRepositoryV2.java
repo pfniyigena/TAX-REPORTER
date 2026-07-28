@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import nika.tax.reporter.postgres.domain.CustomerDeposit;
 
@@ -29,4 +30,16 @@ public interface CustomerDepositRepositoryV2
 
 	List<CustomerDeposit> findByCustomerIdAndCurrentBalanceGreaterThanOrderByDateTimeTransactionAsc(UUID customerId,
 			BigDecimal currentBalance);
+
+	@Query("""
+			    SELECT d
+			    FROM CustomerDeposit d
+			    WHERE d.customer.id = :customerId
+			      AND d.currentBalance > :balance
+			      AND d.stampData IS NOT NULL
+			      AND TRIM(d.stampData) <> ''
+			    ORDER BY d.dateTimeTransaction ASC
+			""")
+	List<CustomerDeposit> findAvailableDeposits(@Param("customerId") UUID customerId,
+			@Param("balance") BigDecimal balance);
 }

@@ -38,8 +38,6 @@ public class SqlServerJdbcCustomerDepositJob {
 	}
 
 	void handleCardTransactionWithMachineId(CustomerDeposit transaction) {
-
-		
 		 Optional<String> stampData = stampLookupService.findStampDataBySapReference(transaction.getSapReference());
 	        if (stampData.isEmpty()) {
 	            return ;

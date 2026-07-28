@@ -64,14 +64,15 @@ public class CardTransaction extends AbstractEntity {
 	private String sdcId;
 	@Column(name = "stamp_data")
 	private String stampData;
-	@Column(name = "ebm_data")
-	private String ebmData;
 	@Column(name = "processed")
 	@Builder.Default
 	private Boolean processed = Boolean.FALSE;
 	@Column(name = "success")
 	@Builder.Default
 	private Boolean success = Boolean.FALSE;
+	@Column(name = "allocated")
+	@Builder.Default
+	private Boolean allocated = Boolean.FALSE;
 	@Transient
 	@Getter(AccessLevel.NONE)
 	private String stampNumber;
@@ -88,15 +89,28 @@ public class CardTransaction extends AbstractEntity {
 	@OneToMany(mappedBy = "transaction")
 	@Builder.Default
 	private List<DepositCardTransaction> depositAllocations = new ArrayList<>();
-	public String getStampNumber() {
-        if (this.stampData != null && !this.stampData.isEmpty())
-            this.stampNumber = this.stampData.split(",")[0] + "/" + this.stampData.split(",")[1]+"/"+ this.stampData.split(",")[3];
-        return this.stampNumber;
-    }
-	public String getEbmNumber() {
-        if (this.ebmData != null && !this.ebmData.isEmpty())
-            this.ebmNumber = this.ebmData.split(",")[0] + "/" + this.ebmData.split(",")[1]+"/"+ this.ebmData.split(",")[3];
-        return this.ebmNumber;
-    }
 
+	public String getStampNumber() {
+		if (this.stampData != null && !this.stampData.isEmpty())
+			this.stampNumber = this.stampData.split(",")[0] + "/" + this.stampData.split(",")[1] + "/"
+					+ this.stampData.split(",")[3];
+		return this.stampNumber;
+	}
+
+	public String getEbmNumber() {
+		String st = "";
+
+		for (DepositCardTransaction allocation : depositAllocations) {
+			if (allocation.getDeposit() != null && allocation.getDeposit().getStampData() != null) {
+				String[] stampParts = allocation.getDeposit().getStampData().split(",");
+				if (stampParts.length >= 4) {
+					st = stampParts[0] + "/" + stampParts[1] + "/" + stampParts[3];
+					break; // Exit the loop after finding the first valid stamp data
+				}
+			}
+
+		}
+		this.ebmNumber = st;
+		return this.ebmNumber;
+	}
 }

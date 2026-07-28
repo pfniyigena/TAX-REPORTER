@@ -3,6 +3,7 @@ package nika.tax.reporter.postgres.service.v2;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import nika.tax.reporter.postgres.domain.CardTransaction;
 import nika.tax.reporter.postgres.domain.TaxReporterInvoice;
+import nika.tax.reporter.postgres.domain.v2.Customer;
 import nika.tax.reporter.postgres.dto.v2.CardTransactionFormV2;
 import nika.tax.reporter.postgres.filter.v2.CardTransactionFilterV2;
 import nika.tax.reporter.postgres.mapper.v2.CardTransactionMapperV2;
@@ -29,16 +31,16 @@ import nika.tax.reporter.postgres.spec.v2.CardTransactionSpecificationsV2;
 @Slf4j
 public class CardTransactionServiceV2 {
 
-	private final CardTransactionRepositoryV2 cardTransactionRepository;
+	private final CardTransactionRepositoryV2 cardTransactionRepositoryV2;
 	private final TaxReporterInvoiceRepository taxReporterInvoiceRepository;
 	@Value("${matching.back.days}")
 	private int backDays;
 	public Page<CardTransaction> search(CardTransactionFilterV2 filter, Pageable pageable) {
-		return cardTransactionRepository.findAll(CardTransactionSpecificationsV2.build(filter), pageable);
+		return cardTransactionRepositoryV2.findAll(CardTransactionSpecificationsV2.build(filter), pageable);
 	}
 
 	public CardTransaction getOrThrow(UUID id) {
-		return cardTransactionRepository.findById(id).orElseThrow(
+		return cardTransactionRepositoryV2.findById(id).orElseThrow(
 				() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No transaction found with id " + id));
 	}
 
@@ -48,13 +50,13 @@ public class CardTransactionServiceV2 {
 			form.setTransactionGuid(UUID.randomUUID().toString());
 		}
 		CardTransactionMapperV2.applyToEntity(form, entity);
-		return cardTransactionRepository.save(entity);
+		return cardTransactionRepositoryV2.save(entity);
 	}
 
 	public CardTransaction update(UUID id, CardTransactionFormV2 form) {
 		CardTransaction entity = getOrThrow(id);
 		CardTransactionMapperV2.applyToEntity(form, entity);
-		return cardTransactionRepository.save(entity);
+		return cardTransactionRepositoryV2.save(entity);
 	}
 
 	/**
@@ -87,13 +89,13 @@ public class CardTransactionServiceV2 {
 			transaction.setSuccess(Boolean.TRUE);
 		}
 		transaction.setProcessed(true);
-		cardTransactionRepository.save(transaction);
+		cardTransactionRepositoryV2.save(transaction);
 		return transaction;
 	}
 
 	public void matchAndProcessTransactions(String sdcId) {
 
-		var unprocessedTransactions = cardTransactionRepository
+		var unprocessedTransactions = cardTransactionRepositoryV2
 				.getBySdcIdAndProcessedOrderByDateTimeTransactionAsc(sdcId, Boolean.FALSE);
 		for (CardTransaction transaction : unprocessedTransactions) {
 			String stampData = processTransaction(transaction);
@@ -102,7 +104,7 @@ public class CardTransactionServiceV2 {
 				transaction.setSuccess(Boolean.TRUE);
 			}
 			transaction.setProcessed(true);
-			cardTransactionRepository.save(transaction);
+			cardTransactionRepositoryV2.save(transaction);
 		}
 	}
 
@@ -183,7 +185,7 @@ public class CardTransactionServiceV2 {
 
 	public int resetProcessedTransactions() {
 
-		return cardTransactionRepository.resetProcessedTransactions();
+		return cardTransactionRepositoryV2.resetProcessedTransactions();
 	}
 
 	private boolean isWithinMagnitude(BigDecimal a, BigDecimal b) {
@@ -196,5 +198,7 @@ public class CardTransactionServiceV2 {
 
 		return differenceDigits < smallerDigits;
 	}
+
+
 
 }

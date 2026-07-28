@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import nika.tax.reporter.postgres.domain.CardTransaction;
+import nika.tax.reporter.postgres.domain.v2.Customer;
 
 public interface CardTransactionRepositoryV2
 		extends JpaRepository<CardTransaction, UUID>, JpaSpecificationExecutor<CardTransaction> {
@@ -29,4 +30,6 @@ public interface CardTransactionRepositoryV2
 			  AND success = FALSE
 			""", nativeQuery = true)
 	int resetProcessedTransactions();
+	List<CardTransaction> getByCustomerIdAndAllocatedOrderByDateTimeTransactionAsc(UUID customerId, Boolean allocated);
+	
 }
