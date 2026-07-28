@@ -62,16 +62,16 @@ public final class TaxReporterInvoiceSpecificationsV2 {
         }
 
         if (filter.getMinAmount() != null) {
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("totalAmount"), filter.getMinAmount()));
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("paidAmount"), filter.getMinAmount()));
         }
 
         if (filter.getMaxAmount() != null) {
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("totalAmount"), filter.getMaxAmount()));
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("paidAmount"), filter.getMaxAmount()));
         }
 
         if (StringUtils.hasText(filter.getPlateNumber())) {
             String like = "%" + filter.getPlateNumber().trim().toLowerCase() + "%";
-            spec = spec.and((root, query, cb) -> cb.like(cb.lower(cb.coalesce(root.get("plateNumber"), "")), like));
+            spec = spec.and((root, query, cb) -> cb.like(cb.lower(cb.coalesce(root.get("paidAmount"), "")), like));
         }
 
         return spec;

@@ -21,7 +21,6 @@ public class PostgresJob {
 
 	@Value("${matching.mode.enabled}")
 	private boolean isMatchingMode;
-
 	private final StampMachineRepositoryV2 stampMachineRepositoryV2;
 	private final CardTransactionServiceV2 cardTransactionServiceV2;
 

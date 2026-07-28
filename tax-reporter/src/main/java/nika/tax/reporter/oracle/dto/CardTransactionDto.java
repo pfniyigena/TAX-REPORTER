@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import nika.tax.reporter.postgres.domain.CardTransaction;
+import nika.tax.reporter.postgres.domain.CustomerDeposit;
 import nika.tax.reporter.postgres.domain.TerminalMachine;
 import nika.tax.reporter.postgres.domain.v2.Customer;
 
@@ -37,8 +38,9 @@ public class CardTransactionDto {
 	private int clientId;
 	private int addressId;
 	private String transactionGuid;
+	private String sapReference;
 
-	public CardTransaction toEntity() {
+	public CardTransaction toCardTransactionEntity() {
 		String raw = this.dateTimeTransaction; // "01/07/2026 14:35:22"
 		LocalDateTime rawDateTimeTrn = LocalDateTime.parse(raw, DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
 		return CardTransaction.builder().dateTimeTransaction(rawDateTimeTrn).clientName(this.clientName)
@@ -47,6 +49,14 @@ public class CardTransactionDto {
 				.serviceName(this.serviceName).quantity(this.quantity).unitPrice(this.unitPrice)
 				.totalAmount(this.totalAmount).tagNumber(this.tagNumber).posId(this.posId).serviceId(this.serviceId)
 				.clientId(this.clientId).addressId(this.addressId).transactionGuid(this.transactionGuid).build();
+	}
+
+	public CustomerDeposit toCustomerDepositEntity() {
+		String raw = this.dateTimeTransaction; // "01/07/2026 14:35:22"
+		LocalDateTime rawDateTimeTrn = LocalDateTime.parse(raw, DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+		return CustomerDeposit.builder().dateTimeTransaction(rawDateTimeTrn).clientName(this.clientName)
+				.serviceName(this.serviceName).totalAmount(this.totalAmount).serviceId(this.serviceId)
+				.clientId(this.clientId).transactionGuid(this.transactionGuid).sapReference(this.sapReference).build();
 	}
 
 	public TerminalMachine toTerminalMachineEntity() {

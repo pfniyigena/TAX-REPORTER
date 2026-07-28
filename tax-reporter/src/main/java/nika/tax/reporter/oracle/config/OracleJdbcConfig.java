@@ -12,17 +12,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Configuration
 public class OracleJdbcConfig {
 
-    @Bean
-    @ConfigurationProperties("spring.datasource.oracle")
-    public DataSource oracleDataSource() {
-        return DataSourceBuilder.create()
-                .type(com.zaxxer.hikari.HikariDataSource.class)
-                .build();
-    }
+	@Bean
+	@ConfigurationProperties("spring.datasource.oracle")
+	DataSource oracleDataSource() {
+		return DataSourceBuilder.create().type(com.zaxxer.hikari.HikariDataSource.class).build();
+	}
 
-    @Bean
-    public JdbcTemplate oracleJdbcTemplate(
-            @Qualifier("oracleDataSource") DataSource dataSource) {
-        return new JdbcTemplate(dataSource);
-    }
+	@Bean
+	JdbcTemplate oracleJdbcTemplate(@Qualifier("oracleDataSource") DataSource dataSource) {
+		return new JdbcTemplate(dataSource);
+	}
 }

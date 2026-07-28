@@ -29,6 +29,11 @@
 				sec:authorize="hasAnyRole('ADMIN', 'ANALYST')"> <span
 				class="glyph">⇄</span> Invoices
 			</a> <a class="nav-item"
+				th:classappend="${active == 'customerDeposits'} ? 'active'"
+				th:href="@{/deposits}"
+				sec:authorize="hasAnyRole('ADMIN','ANALYST')"> <span
+				class="glyph">⛁</span> Deposits
+			</a> <a class="nav-item"
 				th:classappend="${active == 'machines'} ? 'active'"
 				th:href="@{/v2/machines}" sec:authorize="hasRole('ADMIN')"> <span
 				class="glyph">▭</span> Terminal Machines

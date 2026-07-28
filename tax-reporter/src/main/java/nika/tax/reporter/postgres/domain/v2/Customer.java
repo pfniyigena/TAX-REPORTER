@@ -30,4 +30,7 @@ public class Customer extends AbstractEntity {
 	@Column(name = "enabled")
 	@Builder.Default
 	private Boolean enabled = Boolean.TRUE;
+	@Column(name = "reported")
+	@Builder.Default
+	private Boolean reported = Boolean.FALSE;
 }

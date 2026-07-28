@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -12,10 +13,10 @@ import nika.tax.reporter.oracle.dto.CardTransactionDto;
 @Repository
 public class OracleCardTransactionRepository {
 
-	private final JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate oracleJdbcTemplate;
 
-	public OracleCardTransactionRepository(JdbcTemplate jdbcTemplate) {
-		this.jdbcTemplate = jdbcTemplate;
+	public OracleCardTransactionRepository(@Qualifier("oracleJdbcTemplate")  JdbcTemplate oracleJdbcTemplate) {
+		this.oracleJdbcTemplate = oracleJdbcTemplate;
 
 	}
 
@@ -51,7 +52,8 @@ public class OracleCardTransactionRepository {
 				    txs.ID_SERVICES_FOR_WHAT AS service_id,
 				    txs.ID_CLIENT AS client_id,
 				    txs.ID_TO AS address_id,
-				    txs.TRN_GUID AS trn_guid
+				    txs.TRN_GUID AS trn_guid,
+				    txs.COMMENTS AS sap_reference
 				FROM v_ecfil139 txs
 				JOIN v_ecfil002 cl
 				    ON txs.ID_CLIENT = cl.ID_FIRM
@@ -69,15 +71,16 @@ public class OracleCardTransactionRepository {
 				AND txs.DATE_TRN >= TO_DATE(?, 'DD/MM/YYYY')
 				  AND txs.DATE_TRN <= TO_DATE(?, 'DD/MM/YYYY')
 				""";
-		jdbcTemplate.setFetchSize(1000);
-		return jdbcTemplate.query(sql,
+		oracleJdbcTemplate.setFetchSize(1000);
+		return oracleJdbcTemplate.query(sql,
 				(rs, rowNum) -> new CardTransactionDto(rs.getString("date_time_txs"), rs.getString("client_name"),
 						rs.getString("card_number"), rs.getString("plate_number"), rs.getString("pos_name"),
 						rs.getInt("pos_number"), rs.getString("address_name"), rs.getString("address_description"),
 						rs.getString("service_name"), rs.getBigDecimal("quantity"), rs.getBigDecimal("unit_price"),
 						rs.getBigDecimal("total_amount"), rs.getString("tag_number"), rs.getInt("pos_id"),
 						rs.getInt("service_id"), rs.getInt("client_id"), rs.getInt("address_id"),
-						rs.getString("trn_guid")),
+						rs.getString("trn_guid"),
+						rs.getString("sap_reference")),
 				dateFrom, dateTo);
 	}
 

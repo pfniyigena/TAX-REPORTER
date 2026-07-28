@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,8 @@ public class CardTransactionServiceV2 {
 
 	private final CardTransactionRepositoryV2 cardTransactionRepository;
 	private final TaxReporterInvoiceRepository taxReporterInvoiceRepository;
-
+	@Value("${matching.back.days}")
+	private int backDays;
 	public Page<CardTransaction> search(CardTransactionFilterV2 filter, Pageable pageable) {
 		return cardTransactionRepository.findAll(CardTransactionSpecificationsV2.build(filter), pageable);
 	}
@@ -111,11 +113,37 @@ public class CardTransactionServiceV2 {
 		for (TaxReporterInvoice invoice : matchingInvoices) {
 			LocalDateTime transactionDate = transaction.getDateTimeTransaction();
 			LocalDateTime invoiceDate = invoice.getStampDate();
+			LocalDateTime invoiceDatePlusOne = invoice.getStampDate().minusDays(backDays);
 			BigDecimal transactionAmount = transaction.getTotalAmount();
 			BigDecimal transactionAmount2 = transaction.getQuantity().multiply(transaction.getUnitPrice());
 			BigDecimal invoiceAmount = invoice.getPaidAmount();
 
 			if (transactionDate.toLocalDate().equals(invoiceDate.toLocalDate())) {
+
+				if ((transactionAmount.compareTo(invoiceAmount) == 0)
+						|| (transactionAmount2.compareTo(invoiceAmount) == 0)
+						|| (transactionAmount.toBigInteger().compareTo(invoiceAmount.toBigInteger()) == 0)
+						|| (transactionAmount2.toBigInteger().compareTo(invoiceAmount.toBigInteger()) == 0)
+						|| (transactionAmount.setScale(0, RoundingMode.DOWN)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.DOWN)) == 0)
+						|| (transactionAmount2.setScale(0, RoundingMode.DOWN)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.DOWN)) == 0)
+						|| (transactionAmount.setScale(0, RoundingMode.HALF_UP)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0)
+						|| (transactionAmount2.setScale(0, RoundingMode.HALF_UP)
+								.compareTo(invoiceAmount.setScale(0, RoundingMode.HALF_UP)) == 0)
+						|| isWithinMagnitude(transactionAmount, invoiceAmount)) {
+					log.info(
+							"Matched transaction {} with invoice {} on transaction amount:{} on date:{} based on amount and date",
+							transaction.getId(), invoice.getId(), transaction.getTotalAmount(),
+							transaction.getDateTimeTransaction());
+					invoice.setProcessed(Boolean.TRUE);
+					taxReporterInvoiceRepository.save(invoice);
+					return invoice.getStampData();
+				}
+
+			}
+			else if (transactionDate.toLocalDate().equals(invoiceDatePlusOne.toLocalDate())) {
 
 				if ((transactionAmount.compareTo(invoiceAmount) == 0)
 						|| (transactionAmount2.compareTo(invoiceAmount) == 0)

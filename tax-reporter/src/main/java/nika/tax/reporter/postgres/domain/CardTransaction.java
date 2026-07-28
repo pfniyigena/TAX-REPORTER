@@ -2,11 +2,13 @@ package nika.tax.reporter.postgres.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-
+import java.util.List;
+import java.util.ArrayList;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.*;
@@ -62,6 +64,8 @@ public class CardTransaction extends AbstractEntity {
 	private String sdcId;
 	@Column(name = "stamp_data")
 	private String stampData;
+	@Column(name = "ebm_data")
+	private String ebmData;
 	@Column(name = "processed")
 	@Builder.Default
 	private Boolean processed = Boolean.FALSE;
@@ -71,16 +75,28 @@ public class CardTransaction extends AbstractEntity {
 	@Transient
 	@Getter(AccessLevel.NONE)
 	private String stampNumber;
+	@Transient
+	@Getter(AccessLevel.NONE)
+	private String ebmNumber;
 	@ManyToOne
 	@JoinColumn(name = "machine_id")
 	private TerminalMachine machine;
 	@ManyToOne
 	@JoinColumn(name = "customer_id")
 	private Customer customer;
+	@ManyToOne
+	@OneToMany(mappedBy = "transaction")
+	@Builder.Default
+	private List<DepositCardTransaction> depositAllocations = new ArrayList<>();
 	public String getStampNumber() {
         if (this.stampData != null && !this.stampData.isEmpty())
             this.stampNumber = this.stampData.split(",")[0] + "/" + this.stampData.split(",")[1]+"/"+ this.stampData.split(",")[3];
         return this.stampNumber;
+    }
+	public String getEbmNumber() {
+        if (this.ebmData != null && !this.ebmData.isEmpty())
+            this.ebmNumber = this.ebmData.split(",")[0] + "/" + this.ebmData.split(",")[1]+"/"+ this.ebmData.split(",")[3];
+        return this.ebmNumber;
     }
 
 }

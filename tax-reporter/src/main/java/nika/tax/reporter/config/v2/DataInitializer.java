@@ -13,6 +13,7 @@ import nika.tax.reporter.postgres.repository.TerminalMachineRepository;
 import nika.tax.reporter.postgres.repository.v2.AppUserRepository;
 import nika.tax.reporter.postgres.repository.v2.CardTransactionRepositoryV2;
 import nika.tax.reporter.postgres.repository.v2.CustomerRepositoryV2;
+import nika.tax.reporter.sqlserver.service.StampLookupService;
 
 /**
  * Creates a single default admin account the first time the app boots against
@@ -26,14 +27,13 @@ import nika.tax.reporter.postgres.repository.v2.CustomerRepositoryV2;
 public class DataInitializer {
 	@Value("${app.default-admin.username}")
 	private String defaultAdminUsername;
-
 	@Value("${app.default-admin.password}")
 	private String defaultAdminPassword;
 
 	@Bean
-	public CommandLineRunner seedDefaultAdmin(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder,
+	CommandLineRunner seedDefaultAdmin(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder,
 			CustomerRepositoryV2 customerRepository, CardTransactionRepositoryV2 cardTransactionRepository,
-			TerminalMachineRepository terminalMachineRepository) {
+			TerminalMachineRepository terminalMachineRepository,StampLookupService stampLookupService) {
 		return args -> {
 			if (appUserRepository.count() == 0) {
 				AppUser admin = AppUser.builder().username(defaultAdminUsername)
@@ -68,7 +68,13 @@ public class DataInitializer {
 			 * transaction.setCustomer(customer); transaction.setMachine(terminalMachine);
 			 * cardTransactionRepository.save(transaction); }
 			 */
-
-		};
+			/*
+			 * stampLookupService.findStampDataBySapReference("399231").ifPresentOrElse(
+			 * stampData ->
+			 * log.info("Successfully connected to SQL Server and fetched stamp data: {}",
+			 * stampData), () -> log.
+			 * warn("Successfully connected to SQL Server, but no stamp data found for test sapReference"
+			 * ));
+			 */		};
 	}
 }
